@@ -18,6 +18,8 @@ import {
   BarChart2,
   Users,
   MessageSquareHeart,
+  Menu as MenuIcon,
+  X,
 } from 'lucide-react';
 import { FoodBiteLogo } from '../components/common/FoodBiteLogo';
 import { TableQrAndScalabilityShowcase } from '../components/landing/TableQrAndScalabilityShowcase';
@@ -39,6 +41,7 @@ const REVEALING_KEYWORDS = [
 
 export const ProductLanding: React.FC = () => {
   const [activeKeywordIdx, setActiveKeywordIdx] = useState(0);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   useEffect(() => {
     applySaasPlatformTheme();
@@ -67,42 +70,144 @@ export const ProductLanding: React.FC = () => {
   return (
     <div className="min-h-screen bg-white text-zinc-900 font-dm antialiased selection:bg-zinc-900 selection:text-white overflow-x-clip">
       {/* ------------------------------------------------------------- */}
-      {/* 1. SHORT, GROUNDED SAAS NAVBAR                                */}
+      {/* 1. CENTERED-LOGO HOSPITALITY SAAS NAVBAR                      */}
       {/* ------------------------------------------------------------- */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-zinc-200 py-3 px-4 sm:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <Link to="/" aria-label="Food Bite platform home" className="flex items-center gap-2 shrink-0">
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-xl border-b border-zinc-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          {/* Left: Demo & Resource Quick Buttons */}
+          <div className="flex items-center gap-1.5 sm:gap-2 justify-self-start min-w-0">
+            <button
+              type="button"
+              onClick={() => setIsMobileNavOpen((open) => !open)}
+              aria-label={isMobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={isMobileNavOpen}
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-lg text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 border border-zinc-200 transition-colors cursor-pointer shrink-0"
+            >
+              {isMobileNavOpen ? <X className="w-4 h-4" /> : <MenuIcon className="w-4 h-4" />}
+            </button>
+
+            <nav aria-label="Demo and Resource Links" className="hidden lg:flex items-center gap-2">
+              <Link
+                to="/demo?table=04"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-orange-800 bg-orange-50 hover:bg-orange-100 border border-orange-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Utensils className="w-3.5 h-3.5 text-orange-700 shrink-0" />
+                <span>Live Demo</span>
+              </Link>
+              <Link
+                to="/admin?preview=sandbox"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 border border-zinc-200 transition-colors whitespace-nowrap shrink-0"
+              >
+                <Store className="w-3.5 h-3.5 text-zinc-600 shrink-0" />
+                <span>Admin Demo</span>
+              </Link>
+              <Link
+                to="/manual"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 transition-colors whitespace-nowrap shrink-0"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                <span>Docs</span>
+              </Link>
+            </nav>
+
+            <Link
+              to="/demo?table=04"
+              className="lg:hidden hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-orange-800 bg-orange-50 hover:bg-orange-100 border border-orange-200 transition-colors whitespace-nowrap shrink-0"
+            >
+              <Utensils className="w-3.5 h-3.5 text-orange-700 shrink-0" />
+              <span>Demo</span>
+            </Link>
+          </div>
+
+          {/* Center: Food Bite QR Platform Brand */}
+          <Link
+            to="/"
+            aria-label="Food Bite platform home"
+            className="justify-self-center flex items-center justify-center shrink-0"
+          >
             <FoodBiteLogo tone="saas" size="sm" />
           </Link>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600">
-            <a href="#features" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              Features
-            </a>
-            <a href="#pricing" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              Pricing
-            </a>
-            <a href="#faq" className="hover:text-zinc-950 transition-colors whitespace-nowrap">
-              FAQ
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right: Specs, Login & Primary CTA */}
+          <div className="flex items-center gap-1.5 sm:gap-2 justify-self-end min-w-0">
+            <Link
+              to="/feature-list"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 transition-colors whitespace-nowrap shrink-0"
+            >
+              <FileText className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+              <span>Specs</span>
+            </Link>
             <Link
               to="/admin"
-              className="px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center px-3 py-2 rounded-lg text-sm font-semibold text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors whitespace-nowrap shrink-0"
             >
               Log in
             </Link>
             <Link
               to="/register-restaurant"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-zinc-900 hover:bg-orange-700 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-zinc-900 hover:bg-orange-700 transition-colors whitespace-nowrap shrink-0"
             >
               <span>Get Started</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
             </Link>
           </div>
         </div>
+
+        {/* Mobile / Tablet Expandable Menu */}
+        <AnimatePresence>
+          {isMobileNavOpen && (
+            <motion.nav
+              aria-label="Mobile Navigation"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="lg:hidden overflow-hidden border-t border-zinc-200 bg-zinc-50"
+            >
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 grid grid-cols-2 gap-2">
+                <Link
+                  to="/demo?table=04"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-orange-800 bg-orange-50 border border-orange-200"
+                >
+                  <Utensils className="w-4 h-4 text-orange-700 shrink-0" />
+                  <span>Live Demo</span>
+                </Link>
+                <Link
+                  to="/admin?preview=sandbox"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-semibold text-zinc-800 bg-white border border-zinc-200"
+                >
+                  <Store className="w-4 h-4 text-zinc-600 shrink-0" />
+                  <span>Admin Demo</span>
+                </Link>
+                <Link
+                  to="/manual"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-700 bg-white border border-zinc-200"
+                >
+                  <BookOpen className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <span>Docs</span>
+                </Link>
+                <Link
+                  to="/feature-list"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-700 bg-white border border-zinc-200"
+                >
+                  <FileText className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <span>Specs</span>
+                </Link>
+                <Link
+                  to="/admin"
+                  onClick={() => setIsMobileNavOpen(false)}
+                  className="col-span-2 inline-flex items-center justify-center px-3 py-2.5 rounded-lg text-sm font-semibold text-zinc-900 bg-white border border-zinc-300"
+                >
+                  Log in to Owner Dashboard
+                </Link>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
       <main>
