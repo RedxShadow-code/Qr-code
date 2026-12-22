@@ -1,0 +1,15 @@
+# Cloudflare Pages deployment configuration for Food Bite
+name = "food-bite"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+
+# Automated build command for Cloudflare Pages
+[build]
+command = "npm run build"
+watch_dir = "src"
+
+# Environment variables
+[vars]
+ENVIRONMENT = "production"
+APP_NAME = "Food Bite"
+SPA_ROUTING = "true"

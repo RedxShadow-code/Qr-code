@@ -1,0 +1,55 @@
+# Robots.txt for Food Bite QR Digital Menu Platform SaaS & Post-SaaS Dining Experience
+User-agent: *
+Allow: /
+Allow: /platform
+Allow: /product
+Allow: /home
+Allow: /welcome
+Allow: /menu
+Allow: /demo
+Allow: /register
+Allow: /register-restaurant
+Allow: /onboard
+Allow: /office-box
+Allow: /reserve
+Allow: /heritage
+Allow: /contact
+Allow: /legal
+Allow: /terms
+Allow: /privacy
+Allow: /manual
+Allow: /docs
+Allow: /feature-list
+
+# Disallow private operational dashboards, diagnostics & staff terminals from search index
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /owner
+Disallow: /dashboard
+Disallow: /dashboard/*
+Disallow: /unified-dashboard
+Disallow: /portal-dashboard
+Disallow: /super-admin
+Disallow: /super-admin/*
+Disallow: /kitchen
+Disallow: /kitchen/*
+Disallow: /kitchen-kds
+Disallow: /manager
+Disallow: /dispatch
+Disallow: /captain
+Disallow: /cashier
+Disallow: /cash
+Disallow: /billing
+Disallow: /analytics
+Disallow: /sales-analytics
+Disallow: /verify
+Disallow: /diagnostics
+Disallow: /stress-test
+Disallow: /credentials
+Disallow: /testing
+Disallow: /access-denied
+Disallow: /403
+Disallow: /unauthorized
+Disallow: /offline
+
+Sitemap: https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/sitemap.xml

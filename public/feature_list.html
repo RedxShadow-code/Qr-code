@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Digital Menu Platform — Feature List (v1) | Sri Harivansh Kitchens</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #FDFBF7;
+      --bg-surface: #FFFFFF;
+      --bg-surface-subtle: #F6F1E8;
+      --border-subtle: #E8DECF;
+      --border-strong: #C89D5C;
+      --text-main: #24201D;
+      --text-muted: #6B6259;
+      --text-inverse: #FFFFFF;
+      --saffron: #C8650A;
+      --saffron-subtle: #FDF0E2;
+      --forest: #1E3A2B;
+      --forest-dark: #12241B;
+      --gold: #D4AF37;
+      --p0-bg: #ECFDF5;
+      --p0-text: #065F46;
+      --p0-border: #6EE7B7;
+      --p1-bg: #EFF6FF;
+      --p1-text: #1E40AF;
+      --p1-border: #93C5FD;
+      --p2-bg: #F5F3FF;
+      --p2-text: #5B21B6;
+      --p2-border: #C4B5FD;
+      --danger-bg: #FEF2F2;
+      --danger-text: #991B1B;
+      --danger-border: #FCA5A5;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 12px rgba(36, 32, 29, 0.08);
+      --shadow-lg: 0 12px 28px rgba(36, 32, 29, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.65;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Page Header */
+    .page-header {
+      background: linear-gradient(135deg, var(--forest-dark) 0%, var(--forest) 100%);
+      color: var(--text-inverse);
+      padding: 48px 24px 44px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .header-container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-logo-wrapper {
+      flex-shrink: 0;
+      width: 88px;
+      height: 88px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      transition: transform 0.25s ease;
+    }
+
+    .header-logo-wrapper:hover {
+      transform: scale(1.04) rotate(2deg);
+    }
+
+    .header-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .header-content {
+      flex: 1;
+    }
+
+    .header-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .header-title {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 14px;
+      color: #E2E8F0;
+      max-width: 720px;
+      opacity: 0.9;
+    }
+
+    .header-nav {
+      margin-top: 14px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 20px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--gold);
+      color: var(--forest-dark);
+      border-color: var(--gold);
+    }
+
+    /* Main Container */
+    .document-body {
+      max-width: 1040px;
+      margin: 40px auto 0;
+      padding: 0 24px;
+    }
+
+    /* Executive Summary Block */
+    .executive-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--saffron);
+      border-radius: var(--radius-md);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 36px;
+    }
+
+    .executive-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--forest-dark);
+      margin-bottom: 12px;
+    }
+
+    .product-summary-text {
+      font-size: 15px;
+      color: var(--text-main);
+      background: var(--bg-surface-subtle);
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 22px;
+      font-weight: 500;
+    }
+
+    .priority-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .tier-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tier-box.p0 {
+      background: var(--p0-bg);
+      border-color: var(--p0-border);
+      color: var(--p0-text);
+    }
+
+    .tier-box.p1 {
+      background: var(--p1-bg);
+      border-color: var(--p1-border);
+      color: var(--p1-text);
+    }
+
+    .tier-box.p2 {
+      background: var(--p2-bg);
+      border-color: var(--p2-border);
+      color: var(--p2-text);
+    }
+
+    .tier-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tier-desc {
+      font-size: 13px;
+      opacity: 0.92;
+    }
+
+    /* Main Sections */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 36px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--bg-surface-subtle);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      color: var(--forest-dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sub-section {
+      margin-bottom: 28px;
+    }
+
+    .sub-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--saffron);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease;
+    }
+
+    .feature-item:hover {
+      background: #FAF6F0;
+      border-color: var(--border-strong);
+    }
+
+    .feature-title-wrap {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .feature-name {
+      font-weight: 700;
+      color: var(--forest-dark);
+    }
+
+    .feature-note {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-style: italic;
+      margin-left: 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-p0 {
+      background: var(--p0-bg);
+      color: var(--p0-text);
+      border: 1px solid var(--p0-border);
+    }
+
+    .badge-p1 {
+      background: var(--p1-bg);
+      color: var(--p1-text);
+      border: 1px solid var(--p1-border);
+    }
+
+    .badge-p2 {
+      background: var(--p2-bg);
+      color: var(--p2-text);
+      border: 1px solid var(--p2-border);
+    }
+
+    /* Out of Scope Callout */
+    .out-of-scope-card {
+      background: var(--danger-bg);
+      border: 2px dashed var(--danger-border);
+      border-radius: var(--radius-md);
+      padding: 26px 28px;
+      margin-bottom: 36px;
+    }
+
+    .out-of-scope-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: var(--danger-text);
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .out-of-scope-lead {
+      font-size: 14px;
+      color: var(--danger-text);
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .out-of-scope-list {
+      list-style-type: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .out-of-scope-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      color: #7F1D1D;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      font-weight: 600;
+    }
+
+    .out-of-scope-item::before {
+      content: "✕";
+      color: #DC2626;
+      font-weight: 800;
+    }
+
+    /* Architectural Decisions */
+    .decisions-card {
+      background: #FDFEFE;
+      border: 1px solid #CBD5E1;
+      border-top: 4px solid var(--forest);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      margin-bottom: 36px;
+    }
+
+    .decisions-header {
+      font-family: 'Cinzel', serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--forest-dark);
+      margin-bottom: 16px;
+    }
+
+    .decision-block {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .decision-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .decision-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 4px;
+    }
+
+    .decision-body {
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    /* Document Footer */
+    .page-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 24px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--saffron);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        background: #FFFFFF;
+        color: #000000;
+        padding: 0;
+      }
+      .page-header {
+        background: #FFFFFF;
+        color: #000000;
+        border-bottom: 2px solid #000000;
+        padding: 20px 0;
+      }
+      .header-title {
+        color: #000000;
+      }
+      .header-subtitle {
+        color: #333333;
+      }
+      .nav-btn {
+        display: none;
+      }
+      .section-card, .executive-card, .decisions-card {
+        box-shadow: none;
+        border: 1px solid #CCC;
+        page-break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+      }
+      .header-logo-wrapper {
+        width: 72px;
+        height: 72px;
+      }
+      .header-title {
+        font-size: 24px;
+      }
+      .header-nav {
+        justify-content: center;
+      }
+      .feature-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header with Required Logo -->
+  <header class="page-header">
+    <div class="header-container">
+      <div class="header-logo-wrapper">
+        <img 
+          src="/logo.png" 
+          alt="Sri Harivansh Kitchens - Multi-Tenant QR Digital Menu Platform Official Logo" 
+          class="header-logo"
+        />
+      </div>
+      <div class="header-content">
+        <div class="header-eyebrow">
+          <span>Official Architecture Specification • Multi-Tenant SaaS</span>
+        </div>
+        <h1 class="header-title">QR Digital Menu Platform — Feature List (v1)</h1>
+        <p class="header-subtitle">
+          Master functional requirements, priority tiers (P0 / P1 / P2), customer-facing menu scan architecture, and Super-Admin governance controls.
+        </p>
+        <div class="header-nav">
+          <a href="/welcome" class="nav-btn">← Customer Welcome</a>
+          <a href="/menu" class="nav-btn">View Menu</a>
+          <a href="/admin" class="nav-btn">Owner Dashboard</a>
+          <a href="/super-admin" class="nav-btn">Super Admin</a>
+          <a href="javascript:window.print()" class="nav-btn">🖨️ Print / Save PDF</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Document Body -->
+  <main class="document-body">
+
+    <!-- Executive Summary & Priority Framework -->
+    <section class="executive-card">
+      <h2 class="executive-title">Executive Summary & Priority Framework</h2>
+      
+      <div class="product-summary-text">
+        <strong>Product Summary:</strong> Multi-tenant SaaS. Any restaurant signs up, builds their menu, gets a QR code. Customers scan → view a hierarchical, read-only digital menu. No ordering or payment in v1.
+      </div>
+
+      <div class="priority-tiers-grid">
+        <div class="tier-box p0">
+          <span class="tier-label">Priority Tier P0</span>
+          <span class="tier-desc">Launch blocker. Product is not usable without this.</span>
+        </div>
+        <div class="tier-box p1">
+          <span class="tier-label">Priority Tier P1</span>
+          <span class="tier-desc">Fast follow, ship within weeks of launch.</span>
+        </div>
+        <div class="tier-box p2">
+          <span class="tier-label">Priority Tier P2</span>
+          <span class="tier-desc">Explicitly deferred. Do not build in v1 even if it looks small.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. Customer-Facing (QR Scan -> Menu View) -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2 class="section-heading">1. Customer-Facing (QR Scan → Menu View)</h2>
+      </div>
+
+      <!-- 1.1 Core Scanning & Hierarchy -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">1.1 Core Scanning & Hierarchy (P0)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.1 Scan QR:</span> Instant menu load, no login or mobile app required
+              <span class="feature-note">(Core value proposition — frictionless)</span>
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.2 Hierarchy View:</span> Category → Subcategory (optional) → Item
+              <span class="feature-note">(Max depth 2-3 levels)</span>
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.3 Item Detail:</span> Name, price, description, dish image
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.4 Dietary Tags:</span> Veg, non-veg, vegan, gluten-free, spicy level indicator
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.5 Mobile-First Layout:</span> Optimized responsive view for smartphone camera scans
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 1.2 Search, Discovery & Availability -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">1.2 Search, Discovery & Availability (P1)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.6 Search:</span> Keyword search within menu
+              <span class="feature-note">(High value for 30+ items)</span>
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.7 Filtering:</span> Tag & category filtering
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.8 Availability:</span> "Currently unavailable" / 86 flag on sold-out items
+              <span class="feature-note">(Real-time toggle)</span>
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.9 Custom Branding:</span> Restaurant logo, cover image, and theme colors on public page
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 1.3 Deferred Customer Capabilities -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">1.3 Deferred Customer Capabilities (P2)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.10 Multi-Language:</span> Multilingual menu localization
+              <span class="feature-note">(Deferred)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.11 Reviews:</span> Item ratings & guest reviews
+              <span class="feature-note">(Deferred)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">1.12 Floor Staff Call:</span> "Call waiter" / feedback button
+              <span class="feature-note">(Deferred)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Owner-Facing (Restaurant Dashboard) -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2 class="section-heading">2. Owner-Facing (Restaurant Dashboard)</h2>
+      </div>
+
+      <!-- 2.1 Identity & Menu Builder -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">2.1 Identity & Menu Builder (P0)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.1 Authentication:</span> Owner signup & login
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.2 Restaurant Profile:</span> Name, logo, physical address, opening hours
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.3 Category Management:</span> Create, edit, and delete menu categories
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.4 Item Management:</span> Create, edit, and delete items within categories
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.5 Image Uploads:</span> Single image upload per dish with compression
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.6 QR Generation:</span> QR code generation with downloadable PNG & PDF
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.7 Availability Toggles:</span> Real-time in stock / sold out toggles
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 2.2 Reordering & Per-Table QR -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">2.2 Reordering & Per-Table QR (P1)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.8 Drag-and-Drop Reorder:</span> Category and dish drag-and-drop ordering
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.9 Per-Table QR:</span> Dedicated table QR codes with table number parameters
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.10 Basic Analytics:</span> Menu views and popular item counts
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 2.3 Staff Roles & Bulk Ingestion -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">2.3 Staff Roles & Bulk Ingestion (P2)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.11 Multi-Staff Roles:</span> Multiple employee logins with granular permissions
+              <span class="feature-note">(Deferred)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">2.12 Bulk CSV Ingestion:</span> Bulk import menu items via CSV/spreadsheet
+              <span class="feature-note">(Deferred)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. Platform / Super-Admin -->
+    <section class="section-card">
+      <div class="section-header">
+        <h2 class="section-heading">3. Platform / Super-Admin</h2>
+      </div>
+
+      <!-- 3.1 Tenant Governance -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">3.1 Tenant Governance (P0)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">3.1 Global Admin Console:</span> View and manage all registered restaurant accounts
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">3.2 Tenant Lifecycle:</span> Instant suspend/activate controls for tenant restaurants
+            </div>
+            <span class="badge badge-p0">P0 • Blocker</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 3.2 Platform Usage Metrics -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">3.2 Platform Usage Metrics (P1)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">3.3 Telemetry Monitoring:</span> Platform storage, image uploads, and request volume
+            </div>
+            <span class="badge badge-p1">P1 • Fast-Follow</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 3.3 Monetization & Intake -->
+      <div class="sub-section">
+        <h3 class="sub-section-title">3.3 Monetization & Intake (P2)</h3>
+        <ul class="features-list">
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">3.4 Subscription Management:</span> Stripe/billing lifecycle management
+              <span class="feature-note">(Deferred until monetization finalized)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+          <li class="feature-item">
+            <div class="feature-title-wrap">
+              <span class="feature-name">3.5 Support Intake:</span> In-app support ticketing & contact intake
+              <span class="feature-note">(Deferred)</span>
+            </div>
+            <span class="badge badge-p2">P2 • Deferred</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4. Explicitly Out of Scope for v1 -->
+    <section class="out-of-scope-card">
+      <div class="out-of-scope-header">
+        <span>⚠️ 4. Explicitly Out of Scope for v1</span>
+      </div>
+      <p class="out-of-scope-lead">
+        These are natural next asks from restaurant owners. Flagging them now so the team doesn't quietly build them mid-sprint:
+      </p>
+      <div class="out-of-scope-list">
+        <div class="out-of-scope-item">Online ordering, cart, checkout</div>
+        <div class="out-of-scope-item">Payment gateway integration</div>
+        <div class="out-of-scope-item">Table reservations</div>
+        <div class="out-of-scope-item">Loyalty/rewards programs</div>
+        <div class="out-of-scope-item">Native mobile app (scan-and-view web experience)</div>
+      </div>
+    </section>
+
+    <!-- 5. Open Architectural Decisions -->
+    <section class="decisions-card">
+      <h2 class="decisions-header">5. Open Architectural Decisions (Resolve Before Sprint Planning)</h2>
+      
+      <div class="decision-block">
+        <div class="decision-title">5.1 Monetization Model</div>
+        <div class="decision-body">Flat free product to validate demand, or paid tiers from day one? Determines whether 3.4 moves into v1.</div>
+      </div>
+
+      <div class="decision-block">
+        <div class="decision-title">5.2 Hierarchy Depth</div>
+        <div class="decision-body">Is Subcategory mandatory, optional, or excluded entirely? Changes the menu builder UI and the data schema.</div>
+      </div>
+
+      <div class="decision-block">
+        <div class="decision-title">5.3 Image Hosting & CDN</div>
+        <div class="decision-body">Who owns image compression/CDN — build vs. third-party (e.g., Cloudinary)? Affects 2.5 timeline directly.</div>
+      </div>
+    </section>
+
+    <!-- Document Footer -->
+    <footer class="page-footer">
+      <div>
+        <strong>Sri Harivansh Kitchens</strong> • Multi-Tenant QR Digital Menu Platform SaaS (v1)
+      </div>
+      <div class="footer-links">
+        <a href="/welcome">Welcome Portal</a>
+        <a href="/menu">Digital Menu</a>
+        <a href="/admin">Restaurant Workspace</a>
+        <a href="/super-admin">Super Admin Panel</a>
+        <a href="/legal">Legal & Compliance</a>
+      </div>
+      <div style="font-size: 11px; opacity: 0.7;">
+        Specification synchronized from <code>QR_Digital_Menu_Platform_Feature_List_v1.md</code>
+      </div>
+    </footer>
+
+  </main>
+
+</body>
+</html>

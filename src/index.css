@@ -1,0 +1,267 @@
+@import "tailwindcss";
+@import "./styles/thermal-print.css";
+
+@theme {
+  /* =================================================================
+   * UNIFIED 50–900 BRAND COLOR SYSTEM
+   * Primary Accent: Saffron (50–900)
+   * Neutral Canvas & Ink: Warm Cream to Charcoal Espresso (50–900)
+   * Secondary Trim: Antique Brass Gold (50–900)
+   * Semantic Alert (86 / Locked): Terracotta Crimson (50–900)
+   * ================================================================= */
+
+  /* Saffron Primary Scale (50–900) */
+  --color-saffron-50: #FFF8F1;
+  --color-saffron-100: #FBEFE3;
+  --color-saffron-200: #F6D8BE;
+  --color-saffron-300: #EEB88E;
+  --color-saffron-400: #E38B4F;
+  --color-saffron-500: #C85D1A;
+  --color-saffron-600: #A84A0E;
+  --color-saffron-700: #863809;
+  --color-saffron-800: #6B2C0A;
+  --color-saffron-900: #4C1E07;
+
+  /* Warm Neutral Canvas & Charcoal Scale (50–900) */
+  --color-warm-50: #FDFBF7;
+  --color-warm-100: #F6F0E6;
+  --color-warm-200: #EAE0CE;
+  --color-warm-300: #D8C7AE;
+  --color-warm-400: #B5A082;
+  --color-warm-500: #8C775C;
+  --color-warm-600: #6B5B47;
+  --color-warm-700: #4F4234;
+  --color-warm-800: #332B23;
+  --color-warm-900: #1F1A15;
+
+  /* Antique Brass Gold Accent Scale (50–900) */
+  --color-gold-50: #FCF9F0;
+  --color-gold-100: #F7EED8;
+  --color-gold-200: #EDE0BE;
+  --color-gold-300: #DEC994;
+  --color-gold-400: #CEB06A;
+  --color-gold-500: #B89242;
+  --color-gold-600: #98742D;
+  --color-gold-700: #785921;
+  --color-gold-800: #5B4218;
+  --color-gold-900: #3E2D10;
+
+  /* Terracotta Crimson Alert Scale (50–900) */
+  --color-crimson-50: #FEF4F2;
+  --color-crimson-100: #FDE5E0;
+  --color-crimson-200: #FBC8BE;
+  --color-crimson-300: #F59E8E;
+  --color-crimson-400: #E86A54;
+  --color-crimson-500: #D1432A;
+  --color-crimson-600: #B3321C;
+  --color-crimson-700: #912615;
+  --color-crimson-800: #732013;
+  --color-crimson-900: #54170E;
+
+  /* Semantic Theme Tokens Mapped to 50–900 Scale */
+  --color-parchment: #FDFBF7;       /* warm-50 */
+  --color-parchment-light: #FFFFFF; /* pure surface */
+  --color-parchment-dark: #F6F0E6;  /* warm-100 */
+
+  --color-saffron: #C85D1A;         /* saffron-500 */
+  --color-saffron-light: #FBEFE3;   /* saffron-100 */
+  --color-saffron-dark: #A84A0E;    /* saffron-600 */
+
+  --color-gold: #B89242;            /* gold-500 */
+  --color-gold-light: #F7EED8;      /* gold-100 */
+
+  --color-charcoal: #1F1A15;        /* warm-900 */
+  --color-charcoal-dark: #14110E;
+  --color-charcoal-light: #4F4234;  /* warm-700 */
+  --color-muted: #6B5B47;           /* warm-600 */
+
+  --color-forest: #1E3D2F;
+  --color-forest-light: #2A5240;
+  --color-forest-dark: #132E22;
+
+  --color-canvas: #FDFBF7;
+  --color-canvas-pure: #FFFFFF;
+  --color-canvas-subtle: #F6F0E6;
+  --color-card: #FFFFFF;
+
+  --color-sunflower: #EAB308;
+  --color-sunflower-light: #FEF9C3;
+  --color-sunflower-dark: #CA8A04;
+
+  /* SaaS Platform Primary Scale — Grounded Burnt Orange & Obsidian (Zero AI Purple) */
+  --color-saas-50: #FFF7ED;
+  --color-saas-100: #FFEDD5;
+  --color-saas-200: #FED7AA;
+  --color-saas-300: #FDBA74;
+  --color-saas-400: #FB923C;
+  --color-saas-500: #EA580C;
+  --color-saas-600: #C2410C;
+  --color-saas-700: #9A3412;
+  --color-saas-800: #7C2D12;
+  --color-saas-900: #18181B;
+
+  --font-yatra: "Yatra One", "cursive";
+  --font-cormorant: "Cormorant Garamond", "serif";
+  --font-dm: "DM Sans", "sans-serif";
+  --font-saas: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+}
+
+:root {
+  --color-bg-base: var(--color-warm-50, #FDFBF7);
+  --color-surface-pure: #FFFFFF;
+  --color-text-charcoal: var(--color-warm-900, #1F1A15);
+  --color-forest: #1E3D2F;
+  --color-forest-dark: #132E22;
+  --color-parchment: var(--color-warm-50, #FDFBF7);
+  --color-parchment-light: #FFFFFF;
+
+  /* Dynamic Tenant Appearance Tokens (updated at runtime by themeEngine.ts) */
+  --font-dish-title: "Yatra One", "Cormorant Garamond", serif;
+  --font-menu-body: "DM Sans", "Inter", sans-serif;
+  --menu-title-case: none;
+  --menu-title-scale: 1;
+  --menu-card-radius: 16px;
+  --menu-card-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08);
+  --menu-card-border-width: 1px;
+  --menu-card-padding: 16px;
+}
+
+.font-dish-title {
+  font-family: var(--font-dish-title);
+  text-transform: var(--menu-title-case, none);
+}
+
+.font-menu-body {
+  font-family: var(--font-menu-body);
+}
+
+.menu-card-surface {
+  border-radius: var(--menu-card-radius, 16px);
+  box-shadow: var(--menu-card-shadow, none);
+  border-width: var(--menu-card-border-width, 1px);
+}
+
+/* Section entrance motion transitions */
+.motion-section-enter {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.motion-section-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.high-contrast {
+  --color-saffron: #A0500A; /* Force Saffron to resolve to high contrast Saffron Dark (#A0500A) for standard compliant 5.6:1 WCAG ratio */
+}
+
+/* Background image & dynamic theme wallpaper support */
+#app-root-shell {
+  background-image: var(--theme-bg-image, none);
+  background-repeat: repeat;
+  background-size: auto;
+}
+
+/* Dark mode theme adjustments */
+html.theme-dark {
+  color-scheme: dark;
+}
+
+html.theme-dark .bg-white {
+  background-color: var(--color-card, #1F1F23) !important;
+  color: var(--color-charcoal, #F3F4F6);
+}
+
+html.theme-dark .bg-white\/90,
+html.theme-dark .bg-white\/95,
+html.theme-dark .bg-white\/80 {
+  background-color: rgba(31, 31, 35, 0.94) !important;
+}
+
+html.theme-dark .text-charcoal {
+  color: var(--color-charcoal, #F3F4F6) !important;
+}
+
+html.theme-dark .text-charcoal\/70,
+html.theme-dark .text-charcoal\/80,
+html.theme-dark .text-charcoal\/90 {
+  color: var(--color-muted, #D1D5DB) !important;
+}
+
+html.theme-dark .border-gold\/40,
+html.theme-dark .border-gold\/30,
+html.theme-dark .border-gold\/20,
+html.theme-dark .border-gold\/15 {
+  border-color: rgba(212, 175, 55, 0.35) !important;
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+body.dish-modal-active {
+  overflow: hidden;
+}
+
+body.dish-modal-active #whatsapp-floating-button {
+  display: none !important;
+}
+
+/* Hidden CSS Print Stylesheet for POS Slips & Kitchen Tickets */
+@media print {
+  /* Hide all screen interface chrome, navigation, headers, and interactive UI */
+  body * {
+    visibility: hidden !important;
+  }
+
+  .no-print,
+  nav,
+  header,
+  footer,
+  aside,
+  button,
+  #whatsapp-floating-button {
+    display: none !important;
+  }
+
+  /* Make the designated receipt area visible and isolated */
+  #printable-order-receipt,
+  #printable-order-receipt *,
+  .printable-receipt-target,
+  .printable-receipt-target * {
+    visibility: visible !important;
+  }
+
+  #printable-order-receipt,
+  .printable-receipt-target {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 80mm !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 6mm !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: 'Courier New', Courier, monospace !important;
+    font-size: 11pt !important;
+    line-height: 1.35 !important;
+    border: none !important;
+    box-shadow: none !important;
+    z-index: 9999999 !important;
+  }
+
+  /* Optimize thermal roll paper */
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+}

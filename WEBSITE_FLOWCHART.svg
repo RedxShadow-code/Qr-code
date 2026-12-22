@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 920" width="100%" height="100%" style="background:#0c1017; font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c1017" />
+      <stop offset="100%" stop-color="#141c28" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e5a93c" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#e11d48" />
+    </linearGradient>
+    <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#2563eb" />
+    </linearGradient>
+    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+
+    <!-- Drop Shadows -->
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+    
+    <!-- Arrowhead markers -->
+    <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#f59e0b" />
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#3b82f6" />
+    </marker>
+    <marker id="arrowEmerald" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#10b981" />
+    </marker>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M 0 0 L 8 4 L 0 8 z" fill="#8b5cf6" />
+    </marker>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="1440" height="920" fill="url(#bgGrad)" />
+
+  <!-- Grid lines subtle texture -->
+  <g opacity="0.05" stroke="#ffffff" stroke-width="1">
+    <line x1="0" y1="80" x2="1440" y2="80" />
+    <line x1="0" y1="280" x2="1440" y2="280" />
+    <line x1="0" y1="520" x2="1440" y2="520" />
+    <line x1="0" y1="720" x2="1440" y2="720" />
+    <line x1="280" y1="0" x2="280" y2="920" />
+    <line x1="680" y1="0" x2="680" y2="920" />
+    <line x1="1080" y1="0" x2="1080" y2="920" />
+  </g>
+
+  <!-- Title Header -->
+  <g transform="translate(60, 48)">
+    <text x="0" y="0" fill="#f59e0b" font-size="24" font-weight="800" letter-spacing="1">MULTI-TENANT QR DIGITAL MENU SAAS PLATFORM (v1)</text>
+    <text x="0" y="24" fill="#94a3b8" font-size="14" font-weight="500">End-to-End Architectural Flow, Role Guards &amp; Real-Time Data Pipeline</text>
+  </g>
+
+  <!-- SECTION 1: DINER QR JOURNEY (Top Left) -->
+  <g transform="translate(60, 110)" filter="url(#shadow)">
+    <rect width="400" height="340" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <rect width="400" height="42" rx="16" fill="#0f172a" />
+    <text x="18" y="27" fill="#f59e0b" font-size="14" font-weight="700">1. DINER QR ORDERING FLOW</text>
+
+    <!-- Node 1.1 -->
+    <rect x="20" y="60" width="360" height="48" rx="8" fill="#0f172a" stroke="#e5a93c" stroke-width="1" />
+    <text x="36" y="88" fill="#f8fafc" font-size="13" font-weight="600">Scan QR Standee: /welcome?tenant=slug&amp;table=4</text>
+
+    <line x1="200" y1="108" x2="200" y2="128" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)" />
+
+    <!-- Node 1.2 -->
+    <rect x="20" y="130" width="360" height="48" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1" />
+    <text x="36" y="158" fill="#f8fafc" font-size="13" font-weight="600">Digital Menu Catalog: /menu (Filters &amp; 86 status)</text>
+
+    <line x1="200" y1="178" x2="200" y2="198" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)" />
+
+    <!-- Node 1.3 -->
+    <rect x="20" y="200" width="360" height="48" rx="8" fill="#0f172a" stroke="#f59e0b" stroke-width="1" />
+    <text x="36" y="228" fill="#f8fafc" font-size="13" font-weight="600">Cart Tray &amp; Special Notes ➔ Submit Order</text>
+
+    <line x1="200" y1="248" x2="200" y2="268" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowGold)" />
+
+    <!-- Node 1.4 -->
+    <rect x="20" y="270" width="360" height="50" rx="8" fill="#052e16" stroke="#10b981" stroke-width="1" />
+    <text x="36" y="295" fill="#34d399" font-size="12" font-weight="700">LIVE ORDER DISPATCHED TO FIRESTORE</text>
+    <text x="36" y="310" fill="#94a3b8" font-size="11">Real-time tracking: /orders (prep timer &amp; bill)</text>
+  </g>
+
+  <!-- SECTION 2: OPERATIONAL TERMINALS (Bottom Left) -->
+  <g transform="translate(60, 480)" filter="url(#shadow)">
+    <rect width="400" height="380" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <rect width="400" height="42" rx="16" fill="#0f172a" />
+    <text x="18" y="27" fill="#10b981" font-size="14" font-weight="700">2. OPERATIONAL TERMINALS (KDS &amp; POS)</text>
+
+    <!-- Node 2.1 Kitchen -->
+    <rect x="20" y="60" width="360" height="74" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1" />
+    <text x="36" y="85" fill="#10b981" font-size="13" font-weight="700">/kitchen-kds (Kitchen Display System)</text>
+    <text x="36" y="103" fill="#cbd5e1" font-size="11">• Audio bell ring on incoming order</text>
+    <text x="36" y="120" fill="#cbd5e1" font-size="11">• Status bump: 'received' ➔ 'preparing' ➔ 'ready'</text>
+
+    <!-- Node 2.2 Dispatch -->
+    <rect x="20" y="150" width="360" height="74" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-width="1" />
+    <text x="36" y="175" fill="#60a5fa" font-size="13" font-weight="700">/dispatch &amp; /captain (Runner Board)</text>
+    <text x="36" y="193" fill="#cbd5e1" font-size="11">• Ready tickets assigned to table runners</text>
+    <text x="36" y="210" fill="#cbd5e1" font-size="11">• Food served confirmation: Status ➔ 'served'</text>
+
+    <!-- Node 2.3 Cashier -->
+    <rect x="20" y="240" width="360" height="84" rx="8" fill="#0f172a" stroke="#e5a93c" stroke-width="1" />
+    <text x="36" y="265" fill="#f59e0b" font-size="13" font-weight="700">/cashier &amp; /billing (POS Settlement)</text>
+    <text x="36" y="283" fill="#cbd5e1" font-size="11">• Bill settlement (Cash / UPI / Card)</text>
+    <text x="36" y="300" fill="#cbd5e1" font-size="11">• GST calculation (5%) &amp; Thermal receipt print</text>
+    <text x="36" y="316" fill="#cbd5e1" font-size="11">• Final Status ➔ 'settled'</text>
+  </g>
+
+  <!-- SECTION 3: OWNER REGISTRATION & ONBOARDING (Center Column) -->
+  <g transform="translate(500, 110)" filter="url(#shadow)">
+    <rect width="440" height="750" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <rect width="440" height="42" rx="16" fill="#0f172a" />
+    <text x="18" y="27" fill="#60a5fa" font-size="14" font-weight="700">3. RESTAURANT OWNER ONBOARDING &amp; WORKSPACE</text>
+
+    <!-- Step 1 -->
+    <rect x="24" y="60" width="392" height="66" rx="8" fill="#0f172a" stroke="#3b82f6" stroke-width="1" />
+    <text x="40" y="84" fill="#60a5fa" font-size="12" font-weight="700">STEP 1: OWNER IDENTITY VERIFICATION (MANDATORY)</text>
+    <text x="40" y="102" fill="#cbd5e1" font-size="11">• Google OAuth or 6-digit SMS OTP</text>
+    <text x="40" y="116" fill="#cbd5e1" font-size="11">• Prevents unverified signups before creating portal</text>
+
+    <line x1="220" y1="126" x2="220" y2="142" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+    <!-- Step 2 -->
+    <rect x="24" y="144" width="392" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="40" y="167" fill="#f8fafc" font-size="12" font-weight="700">STEP 2: BRAND IDENTITY &amp; SLUG</text>
+    <text x="40" y="186" fill="#94a3b8" font-size="11">Name, category, tagline &amp; unique URL slug check</text>
+
+    <line x1="220" y1="198" x2="220" y2="214" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+    <!-- Step 3 -->
+    <rect x="24" y="216" width="392" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="40" y="239" fill="#f8fafc" font-size="12" font-weight="700">STEP 3: OWNERSHIP &amp; OPERATIONS</text>
+    <text x="40" y="258" fill="#94a3b8" font-size="11">Owner KYC, GSTIN number, address &amp; hours</text>
+
+    <line x1="220" y1="270" x2="220" y2="286" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+    <!-- Step 4 -->
+    <rect x="24" y="288" width="392" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="40" y="311" fill="#f8fafc" font-size="12" font-weight="700">STEP 4: FLOORS &amp; TABLE DENSITY</text>
+    <text x="40" y="330" fill="#94a3b8" font-size="11">Sections (Dining, Terrace) &amp; QR auto-generation</text>
+
+    <line x1="220" y1="342" x2="220" y2="358" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+    <!-- Step 5 -->
+    <rect x="24" y="360" width="392" height="54" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="40" y="383" fill="#f8fafc" font-size="12" font-weight="700">STEP 5: PLAN SELECTION &amp; PROVISIONING</text>
+    <text x="40" y="402" fill="#94a3b8" font-size="11">Starter ($29), Pro ($79), Enterprise tier</text>
+
+    <line x1="220" y1="414" x2="220" y2="430" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowBlue)" />
+
+    <!-- Step 6 -->
+    <rect x="24" y="432" width="392" height="64" rx="8" fill="#052e16" stroke="#10b981" stroke-width="1" />
+    <text x="40" y="456" fill="#34d399" font-size="12" font-weight="700">STEP 6: PORTAL INITIALIZED (StepSuccess.tsx)</text>
+    <text x="40" y="474" fill="#cbd5e1" font-size="11">• Download Table QR Standees ZIP</text>
+    <text x="40" y="488" fill="#cbd5e1" font-size="11">• Firestore record active &amp; ready</text>
+
+    <line x1="220" y1="496" x2="220" y2="520" stroke="#10b981" stroke-width="2" marker-end="url(#arrowEmerald)" />
+
+    <!-- Node 3.2 Owner Workspace -->
+    <rect x="24" y="522" width="392" height="204" rx="10" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="40" y="548" fill="#f59e0b" font-size="13" font-weight="700">/admin &amp; /dashboard (OWNER WORKSPACE)</text>
+    <text x="40" y="572" fill="#cbd5e1" font-size="11">• Menu Catalog Builder (Categories, Dishes, 86ing)</text>
+    <text x="40" y="592" fill="#cbd5e1" font-size="11">• QR Standee Studio (High-Res SVG &amp; PDF tent cards)</text>
+    <text x="40" y="612" fill="#cbd5e1" font-size="11">• Live Dispatch Queue (Real-time order tracker)</text>
+    <text x="40" y="632" fill="#cbd5e1" font-size="11">• Staff Roster &amp; Access PINs (Kitchen PIN: 0000)</text>
+    <text x="40" y="652" fill="#cbd5e1" font-size="11">• Sales Analytics &amp; Hourly Heatmaps</text>
+    <text x="40" y="672" fill="#cbd5e1" font-size="11">• Restaurant Branding &amp; Operating Hours</text>
+    <text x="40" y="702" fill="#e2e8f0" font-size="11" font-weight="600">Guarded by RoleRouteGuard: ['owner', 'admin']</text>
+  </g>
+
+  <!-- SECTION 4: PLATFORM SUPER ADMIN & SECURITY (Right Column) -->
+  <g transform="translate(980, 110)" filter="url(#shadow)">
+    <rect width="400" height="750" rx="16" fill="#1e293b" stroke="#334155" stroke-width="1.5" />
+    <rect width="400" height="42" rx="16" fill="#0f172a" />
+    <text x="18" y="27" fill="#a855f7" font-size="14" font-weight="700">4. SUPER ADMIN GOVERNANCE &amp; SECURITY</text>
+
+    <!-- Super Admin Node -->
+    <rect x="20" y="60" width="360" height="230" rx="10" fill="#0f172a" stroke="#8b5cf6" stroke-width="1.5" />
+    <text x="36" y="86" fill="#c084fc" font-size="13" font-weight="700">/super-admin (PLATFORM CONTROL)</text>
+    <text x="36" y="110" fill="#cbd5e1" font-size="11">• Master Tenant Directory &amp; Status</text>
+    <text x="36" y="130" fill="#cbd5e1" font-size="11">• Verification Moderation (Approve / Flag accounts)</text>
+    <text x="36" y="150" fill="#cbd5e1" font-size="11">• Suspension Switch (Disables public menu / orders)</text>
+    <text x="36" y="170" fill="#cbd5e1" font-size="11">• Plan Pricing &amp; Payment Status (Paid / Pending / Comp)</text>
+    <text x="36" y="190" fill="#cbd5e1" font-size="11">• Deep Tenant Dossier Modal &amp; Live QR Code viewer</text>
+    <text x="36" y="210" fill="#cbd5e1" font-size="11">• Platform-wide Audit Trail &amp; Rate Telemetry</text>
+    <text x="36" y="240" fill="#a855f7" font-size="11" font-weight="700">Guarded: admin@sriharivansh.com ONLY</text>
+
+    <!-- Security Gateway Node -->
+    <rect x="20" y="310" width="360" height="220" rx="10" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5" />
+    <text x="36" y="336" fill="#fb7185" font-size="13" font-weight="700">SECURITY &amp; MULTI-TENANT ISOLATION</text>
+    <text x="36" y="360" fill="#cbd5e1" font-size="11">• RoleRouteGuard protects administrative routes</text>
+    <text x="36" y="380" fill="#cbd5e1" font-size="11">• CrossTenantAccessError stops inter-tenant access</text>
+    <text x="36" y="400" fill="#cbd5e1" font-size="11">• Firestore rules enforce ownerUid &amp; superAdmin check</text>
+    <text x="36" y="420" fill="#cbd5e1" font-size="11">• Rate Limiter guards API against brute-force attacks</text>
+    <text x="36" y="440" fill="#cbd5e1" font-size="11">• Violations route to /access-denied (403)</text>
+    <text x="36" y="470" fill="#fb7185" font-size="11" font-weight="700">Zero Cross-Tenant Data Leakage Guarantee</text>
+
+    <!-- Pre-launch testing Node -->
+    <rect x="20" y="550" width="360" height="170" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="36" y="576" fill="#f8fafc" font-size="13" font-weight="700">TESTING &amp; DIAGNOSTICS SUITES</text>
+    <text x="36" y="600" fill="#94a3b8" font-size="11">• /testing: 10 Persona Switchboard (1-click login)</text>
+    <text x="36" y="620" fill="#94a3b8" font-size="11">• /verify: 20+ Automated pre-launch health checks</text>
+    <text x="36" y="640" fill="#94a3b8" font-size="11">• /feature-list: Master v1 P0/P1/P2 documentation</text>
+    <text x="36" y="660" fill="#94a3b8" font-size="11">• /manual: Interactive diner &amp; staff user guide</text>
+  </g>
+
+  <!-- Connective Arrows across sections -->
+  <!-- Diner Order -> Operational Terminal -->
+  <path d="M 260 450 L 260 480" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arrowEmerald)" />
+
+  <!-- Owner Step 6 -> Owner Workspace -->
+  <path d="M 720 496 L 720 522" stroke="#10b981" stroke-width="2.5" fill="none" marker-end="url(#arrowEmerald)" />
+
+  <!-- Footer Banner -->
+  <g transform="translate(60, 880)">
+    <text x="0" y="0" fill="#64748b" font-size="11">Production Architecture • Multi-Tenant Isolated • Real-Time Firestore Sync • Offline-Resilient Background Queue</text>
+  </g>
+</svg>

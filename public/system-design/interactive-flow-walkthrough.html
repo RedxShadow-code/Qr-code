@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Command-to-Command Interactive Walkthrough</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --paper: #ffffff;
+    --ink: #1b221e;
+    --muted: #5b665f;
+    --subtle: #87918b;
+    --rule: #e4ddd1;
+    --rule-strong: #cfc4b2;
+    --forest: #1e3d2f;
+    --saffron: #c9621f;
+    --brass: #a87b29;
+    --sky: #256f94;
+    --plum: #6d4ca5;
+    --clay: #b5453b;
+    --code-bg: #141918;
+    --code-ink: #efe9dc;
+    --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    min-height: 100vh;
+  }
+
+  aside {
+    border-right: 1px solid var(--rule);
+    background: #f4efe6;
+    padding: 22px 16px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--saffron);
+    margin-bottom: 4px;
+  }
+  .brand-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 21px;
+    line-height: 1.15;
+    color: var(--forest);
+  }
+  .brand-sub {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .flow-nav { display: flex; flex-direction: column; gap: 4px; }
+  .flow-item {
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    border-radius: 8px;
+    padding: 9px 10px;
+    cursor: pointer;
+    color: var(--ink);
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .flow-item:hover { background: rgba(30, 61, 47, 0.05); }
+  .flow-item.active {
+    background: var(--paper);
+    border-color: var(--rule-strong);
+    box-shadow: 0 2px 8px rgba(30, 61, 47, 0.06);
+  }
+  .flow-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--saffron);
+    font-weight: 700;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .flow-name { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+  .flow-meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .side-actions {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .btn {
+    padding: 9px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--rule-strong);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .btn:hover { border-color: var(--forest); color: var(--forest); }
+  .btn-primary {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #162e23; color: #fff; }
+
+  main { padding: 28px 36px 56px; max-width: 1120px; width: 100%; }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+  }
+  .stage-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--saffron);
+  }
+  h1 {
+    margin: 4px 0 6px;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 34px);
+    line-height: 1.1;
+    color: var(--forest);
+  }
+  .stage-desc { margin: 0; font-size: 14px; color: var(--muted); max-width: 680px; line-height: 1.5; }
+  .playback { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pipeline-wrap {
+    margin: 26px 0 22px;
+    padding: 20px 18px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    overflow-x: auto;
+  }
+  .pipeline { display: flex; align-items: stretch; gap: 0; min-width: max-content; }
+  .step-card {
+    width: 168px;
+    padding: 13px 13px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--rule);
+    background: #fcfaf6;
+    cursor: pointer;
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s, background 0.22s;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .step-card:hover { transform: translateY(-2px); border-color: var(--rule-strong); }
+  .step-card.visited { border-color: rgba(30, 61, 47, 0.35); background: #f4f8f5; }
+  .step-card.active {
+    background: #fff;
+    border-color: var(--saffron);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 26px rgba(201, 98, 31, 0.16);
+  }
+  .step-role { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--subtle); }
+  .step-card.active .step-role { color: var(--saffron); font-weight: 700; }
+  .step-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .step-file { font-family: var(--font-mono); font-size: 10px; color: var(--forest); word-break: break-word; }
+
+  .arrow-conn { width: 34px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; position: relative; }
+  .arrow-line { width: 100%; height: 2px; background: var(--rule-strong); position: relative; }
+  .arrow-line::after { content: ""; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left-color: var(--rule-strong); }
+  .arrow-conn.lit .arrow-line { background: var(--saffron); animation: pulseLine 1s ease-in-out infinite; }
+  .arrow-conn.lit .arrow-line::after { border-left-color: var(--saffron); }
+  @keyframes pulseLine { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+  .detail-box {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--saffron);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+  }
+  .detail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .detail-step-label { font-family: var(--font-mono); font-size: 11px; color: var(--saffron); font-weight: 700; letter-spacing: 0.06em; }
+  .detail-cmd { font-family: var(--font-mono); font-size: 11.5px; color: var(--forest); background: #eef4f0; padding: 4px 9px; border-radius: 6px; }
+  .detail-text { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink); }
+  .detail-next { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+
+  .code-section { background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+  .tab-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: #f8f4ed; flex-wrap: wrap; gap: 8px; }
+  .tabs { display: flex; gap: 6px; }
+  .tab-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid transparent; background: transparent; font-family: var(--font-mono); font-size: 11px; color: var(--muted); cursor: pointer; }
+  .tab-btn.active { background: var(--paper); border-color: var(--rule-strong); color: var(--forest); font-weight: 700; }
+  .code-body { background: var(--code-bg); color: var(--code-ink); padding: 18px 20px; margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+
+  #printAll { display: none; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--rule); }
+    main { padding: 20px 18px 40px; }
+  }
+  @media print {
+    aside, .playback, .tab-bar, .pipeline-wrap, .detail-box, .code-section, .top-bar { display: none !important; }
+    .layout { display: block; }
+    main { max-width: none; padding: 0; }
+    #printAll { display: block; }
+    .print-flow { page-break-inside: avoid; margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid #ccc; }
+    .print-flow h2 { font-family: var(--font-display); font-size: 18px; color: #1e3d2f; margin: 0 0 4px; }
+    .print-flow p { font-size: 12px; color: #444; margin: 0 0 8px; }
+    .print-flow pre { background: #f6f6f6; color: #111; border: 1px solid #ddd; padding: 10px 12px; font-family: var(--font-mono); font-size: 10px; line-height: 1.45; white-space: pre-wrap; margin: 6px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div>
+      <div class="kicker">Shareable Presentation Deck</div>
+      <h2 class="brand-title">Command-to-Command Flow Atlas</h2>
+      <p class="brand-sub">Step through how every command moves across the QR Digital Menu Platform—from phone scan to kitchen voice alert.</p>
+    </div>
+
+    <div id="flowNav" class="flow-nav"></div>
+
+    <div class="side-actions">
+      <button id="printAllBtn" class="btn btn-primary" type="button">Print All 12 Flows (PDF)</button>
+      <button id="copyAllMdBtn" class="btn" type="button">Copy Mermaid Diagram</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top-bar">
+      <div>
+        <div id="stageKicker" class="stage-kicker"></div>
+        <h1 id="stageTitle"></h1>
+        <p id="stageDesc" class="stage-desc"></p>
+      </div>
+      <div class="playback">
+        <button id="prevBtn" class="btn" type="button">← Prev</button>
+        <button id="playBtn" class="btn btn-primary" type="button">Auto-Play</button>
+        <button id="nextBtn" class="btn" type="button">Next →</button>
+      </div>
+    </div>
+
+    <div class="pipeline-wrap">
+      <div id="pipeline" class="pipeline"></div>
+    </div>
+
+    <div class="detail-box">
+      <div class="detail-head">
+        <span id="detailStepLabel" class="detail-step-label"></span>
+        <span id="detailCmd" class="detail-cmd"></span>
+      </div>
+      <p id="detailText" class="detail-text"></p>
+      <div id="detailNext" class="detail-next"></div>
+    </div>
+
+    <section class="code-section">
+      <div class="tab-bar">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="ascii" type="button">ASCII Diagram</button>
+          <button class="tab-btn" data-tab="pseudo" type="button">Pseudocode</button>
+          <button class="tab-btn" data-tab="mermaid" type="button">Mermaid Code</button>
+        </div>
+        <button id="copyTabBtn" class="btn" type="button">Copy Current View</button>
+      </div>
+      <pre id="codeBody" class="code-body"></pre>
+    </section>
+
+    <div id="printAll"></div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const FLOWS = [
+    { id:'boot', num:'01', title:'App Boot & Layout Boundary', meta:'Providers & route guards', desc:'How the app starts, nests all 7 React Context providers, and separates diner screens from staff/admin terminals.',
+      steps:[
+        { role:'Entry', title:'Mount App', file:'src/main.tsx', cmd:'createRoot().render(<App />)', text:'Boots React 19 and mounts the root component tree.' },
+        { role:'Providers', title:'Context Nesting', file:'src/App.tsx', cmd:'Toast → Confirm → Lang → Menu → Auth → Security → Cart', text:'Every screen inherits notifications, iframe-safe confirm dialogs, active restaurant data, authentication, RBAC security, and cart state.' },
+        { role:'Boundary', title:'Layout Switch', file:'src/App.tsx', cmd:'isDinerCustomerFacing', text:'Determines whether the URL belongs to a diner or a staff/admin terminal so Navbar, CartDrawer, and scanners never leak onto admin pages.' },
+        { role:'Guard', title:'Role Check', file:'RoleRouteGuard.tsx', cmd:'allowedRoles check', text:'Allows authorized staff/owner/super-admin roles into protected panels or redirects unauthorized visits to /access-denied.' },
+        { role:'Result', title:'Lazy Page Render', file:'React.Suspense', cmd:'<Routes location={location}>', text:'Renders the matched lazy-loaded page inside ErrorBoundary protection.' }
+      ],
+      ascii:`[Browser Opens URL] -> [src/main.tsx] -> [src/App.tsx Provider Tree]\n                                                 |\n                              +------------------+------------------+\n                              v                                     v\n                   [Diner Route: /menu, /qr]          [Admin/Staff Route: /admin, /kitchen]\n                   Show Navbar, Cart, Scanner         Hide Diner Chrome + Enforce RoleRouteGuard`,
+      pseudo:`BOOT_APP():\n  WRAP ToastProvider -> ConfirmDialogProvider -> LanguageProvider\n    WRAP MenuProvider -> AuthProvider -> SecurityProvider -> CartProvider\n      MOUNT BrowserRouter:\n        IF isAdminOrStaffRoute(path): HIDE diner chrome; CHECK RoleRouteGuard\n        ELSE: RENDER diner shell + matched page`,
+      mermaid:`flowchart TD\n  Start[User Opens URL] --> App[App.tsx Provider Tree]\n  App --> Check{Staff or Admin Route?}\n  Check -->|Yes| Guard[Hide Diner Shell + RoleRouteGuard]\n  Check -->|No| Diner[Show Navbar + CartDrawer + FloatingQrScanner]` },
+    { id:'qr-scan', num:'02', title:'QR Scan → Table Menu', meta:'Auto-links restaurant & table', desc:'Follows a printed table QR code from camera pixels through parser, tenant isolation, and live menu rendering.',
+      steps:[
+        { role:'Trigger', title:'Scan Standee', file:'Camera / FloatingQrScanner.tsx', cmd:'jsQR(imageData)', text:'Native phone camera opens the HTTPS URL directly, or the in-app scanner decodes pixels via jsQR with beep and haptic feedback.' },
+        { role:'Parse', title:'Extract Metadata', file:'src/utils/qrUtils.ts', cmd:'parseQrScannedPayload()', text:'Extracts tenant slug from ?tenant=, ?r=, /qr/:slug, /menu/:slug, /m/:slug, /r/:slug, or branded subdomain, plus table and floor.' },
+        { role:'Isolate', title:'Cold-Load Resolve', file:'src/utils/tenantIsolation.ts', cmd:'resolveActiveTenantFromLocation()', text:'Resolves the exact restaurant before React loads localStorage so zero data bleeds from any previously visited restaurant.' },
+        { role:'Sync', title:'Switch Context', file:'WelcomeLanding.tsx / Menu.tsx', cmd:'switchTenant(slug) + setActiveTable()', text:'Locks MenuContext and storage scope to tenant:<slug>::* and saves the diner table number and floor.' },
+        { role:'Result', title:'Branded Menu', file:'src/pages/Menu.tsx', cmd:'subscribeToDishes(tenantId)', text:'Displays that specific restaurant logo, theme palette, currency, dietary tags, dishes, and active table badge.' }
+      ],
+      ascii:`[Phone Camera / jsQR] -> [parseQrScannedPayload()] -> [resolveActiveTenantFromLocation()]\n                                                                 |\n                                                                 v\n                    [Branded /menu?tenant=<slug>&table=XX] <- [MenuContext.switchTenant()]`,
+      pseudo:`ON_QR_SCAN(rawUrl):\n  p = parseQrScannedPayload(rawUrl)\n  tenant = p.tenant || pathSlug("/qr|/menu|/m|/r/:slug") || subdomainPrefix()\n  switchTenant(tenant)\n  setActiveTableNumber(p.table)\n  setActiveFloor(p.floor)\n  NAVIGATE "/menu?tenant=" + tenant + "&table=" + p.table`,
+      mermaid:`flowchart LR\n  Scan[Camera / jsQR] --> Parse[parseQrScannedPayload]\n  Parse --> Iso[resolveActiveTenantFromLocation]\n  Iso --> Ctx[MenuContext.switchTenant]\n  Ctx --> Menu[Branded Table-Locked /menu]` },
+    { id:'qr-gen', num:'03', title:'Single QR Generation', meta:'Custom domain & subdomain linking', desc:'How every QR modal and studio guarantees generated codes automatically point to the right restaurant.',
+      steps:[
+        { role:'Trigger', title:'Configure QR', file:'QRCodeModal.tsx / QRCodeTab.tsx', cmd:'route, table, floor, theme', text:'Owner or manager chooses landing route (/welcome or /menu), table number, and brand theme.' },
+        { role:'Origin', title:'Resolve Public Host', file:'src/utils/domainUtils.ts', cmd:'resolveTenantPublicBaseUrl()', text:'Selects customDomain, then expands bare subdomain labels to <slug>.foodiebite.app, avoiding ephemeral preview URLs.' },
+        { role:'Build', title:'Compose URL', file:'src/utils/qrUtils.ts', cmd:'buildQrTargetUrl()', text:'Appends ?tenant=<slug>&table=<num>&floor=<floor>&source=<origin> to produce a scan-proof canonical URL.' },
+        { role:'Encode', title:'Render Matrix', file:'qrcode library', cmd:'errorCorrectionLevel: "H"', text:'Generates a high-res PNG or crisp vector SVG resilient to smudges or center logo overlays.' },
+        { role:'Output', title:'Download / Print', file:'downloadQrCodePng()', cmd:'<tenant-slug>-qr-<table>.png', text:'Exports with the restaurant slug in the filename and displays a printable standee preview.' }
+      ],
+      ascii:`[QRCodeModal / QRCodeTab] -> [resolveTenantPublicBaseUrl()] -> [buildQrTargetUrl()]\n                                (customDomain > subdomain)             |\n                                                                       v\n                     [<slug>-qr-08.png / Vector SVG] <- [qrcode Level H Encoder]`,
+      pseudo:`GENERATE_QR(activeTenant, table, floor):\n  origin = resolveTenantPublicBaseUrl(activeTenant)\n  url = origin + "/" + route + "?tenant=" + activeTenant.slug + "&table=" + table\n  img = QRCode.toDataURL(url, { errorCorrectionLevel: "H" })\n  RETURN { url, img }`,
+      mermaid:`flowchart LR\n  UI[QRCodeModal / QRCodeTab] --> Host[resolveTenantPublicBaseUrl]\n  Host --> Url[buildQrTargetUrl]\n  Url --> Enc[qrcode Level H]\n  Enc --> Out[PNG / SVG / Standee]` },
+    { id:'batch-qr', num:'04', title:'Batch Table QR Export', meta:'ZIP, A4 print sheet & CSV', desc:'Exports dozens of table QR standees in one click with zero external archive dependencies.',
+      steps:[
+        { role:'Trigger', title:'Choose Tables', file:'BatchQrPrintModal.tsx', cmd:'Floor scope or custom range', text:'Manager selects All Floors, a specific hall, or a numbered range (e.g., Tables 01–24).' },
+        { role:'Build', title:'Resolve All URLs', file:'src/utils/batchQrDownloader.ts', cmd:'resolveEntryScanUrl()', text:'Calls buildTableMenuAccessUrl() with tenant slug, customDomain, and subdomain for every single table.' },
+        { role:'Encode', title:'Vector / PNG Batch', file:'qrcode + AbortController', cmd:'generateTableQrSvg()', text:'Renders Level H QR codes sequentially with live progress and cancel support.' },
+        { role:'Package', title:'Zero-Dep Archive', file:'crc32() + STORE ZIP', cmd:'downloadBatchTableQrZip()', text:'Bundles standees into a standards-compliant .zip, a print-shop A4 HTML sheet, or an RFC-4180 CSV manifest.' }
+      ],
+      ascii:`[BatchQrPrintModal] -> [batchQrDownloader.ts] -> For each Table: buildTableMenuAccessUrl()\n                                                         |\n                              +--------------------------+--------------------------+\n                              v                          v                          v\n                        [.ZIP Archive]            [A4 Vector HTML]           [CSV Manifest]`,
+      pseudo:`EXPORT_BATCH(tables, tenant, format):\n  FOR EACH t IN tables:\n    url = buildTableMenuAccessUrl(t, tenant)\n    code = QRCode(url, level: "H")\n  IF format == "zip":      packStoreZipWithCRC32()\n  IF format == "a4-sheet": buildPrintableSvgGridHtml()\n  IF format == "csv":      buildRfc4180Manifest()`,
+      mermaid:`flowchart LR\n  Modal[BatchQrPrintModal] --> Loop[batchQrDownloader]\n  Loop --> Zip[CRC-32 ZIP]\n  Loop --> Sheet[A4 SVG Sheet]\n  Loop --> Csv[CSV Manifest]` },
+    { id:'menu-filter', num:'05', title:'Regional & Dietary Filtering', meta:'State chips, search & schedule', desc:'How diners narrow dishes by Indian state, dietary rules, daypart schedules, and typo-tolerant search.',
+      steps:[
+        { role:'Source', title:'Live Dishes', file:'MenuContext.tsx', cmd:'dishes[] + categories[]', text:'Menu receives active restaurant dishes synced live from Firestore.' },
+        { role:'State', title:'Regional Filter', file:'src/pages/Menu.tsx', cmd:'FEATURED_INDIAN_STATES', text:'Always-visible state chips filter dishes by Rajasthan, Gujarat, Punjab, Maharashtra, and more.' },
+        { role:'Dietary', title:'Compliance Check', file:'src/types/dietary.ts', cmd:'matchesAllVisualDietaryFilters()', text:'Applies Pure Veg, Sattvic, Jain, Vegan, and allergen checks.' },
+        { role:'Schedule', title:'Daypart Gate', file:'src/utils/menuScheduling.ts', cmd:'evaluateDishVisibility()', text:'Shows breakfast, lunch, or dinner menus according to configured time windows.' },
+        { role:'Search', title:'Fuzzy Scoring', file:'src/utils/fuzzySearch.ts', cmd:'scoreDish(query)', text:'Ranks matching dish cards with typo tolerance in real time.' }
+      ],
+      ascii:`[MenuContext.dishes] -> [State Filter] -> [Dietary Filter] -> [Daypart Gate] -> [Fuzzy Score]\n                                                                                     |\n                                                                                     v\n                                                                             [Filtered DishCard Grid]`,
+      pseudo:`FILTER_MENU(dishes, state, diets, query, now):\n  RETURN dishes\n    .filter(d => !state OR d.region == state)\n    .filter(d => matchesDietary(d, diets))\n    .filter(d => evaluateDishVisibility(d, now))\n    .sortBy(d => scoreDish(d, query))`,
+      mermaid:`flowchart LR\n  Raw[dishes] --> Reg[Indian State]\n  Reg --> Diet[Dietary Tags]\n  Diet --> Sched[Daypart Schedule]\n  Sched --> Fuzzy[Fuzzy Search]\n  Fuzzy --> Grid[DishCard Grid]` },
+    { id:'thali', num:'06', title:'Sattvic Thali Customizer', meta:'Specials section & modal', desc:'Lets diners pick regional bread, dal, sabzi, and dessert before adding a customized thali to the cart.',
+      steps:[
+        { role:'Display', title:'Specials Section', file:'ChefsDailySpecialThalisSection.tsx', cmd:'data-thali-card="true"', text:'Renders curated daily thalis with subtle hover scale and elevation transitions.' },
+        { role:'Trigger', title:'Open Customizer', file:'ThaliCustomizerModal.tsx', cmd:'onCustomize(thali)', text:'Clicking a thali opens the interactive customization modal populated from thaliCustomizerData.ts.' },
+        { role:'Select', title:'Pick Combo', file:'src/data/thaliCustomizerData.ts', cmd:'bread + dal + sabzi + dessert', text:'Diner chooses preferred bread, dal, sabzi, and dessert options.' },
+        { role:'Commit', title:'Add to Cart', file:'CartContext.tsx', cmd:'addToCart(customThali)', text:'Saves the custom selections directly on the cart item for kitchen preparation.' }
+      ],
+      ascii:`[ChefsDailySpecialThalisSection] -> Click "Customize" -> [ThaliCustomizerModal]\n                                                              (bread, dal, sabzi, dessert)\n                                                                       |\n                                                                       v\n                                                             [CartContext.addToCart()]`,
+      pseudo:`CUSTOMIZE_THALI(thali):\n  combo = modal.select(bread, dal, sabzi, dessert)\n  cart.addToCart({ ...thali, customizations: combo })`,
+      mermaid:`flowchart LR\n  Card[Daily Special Thali] --> Modal[ThaliCustomizerModal]\n  Modal --> Picks[Bread + Dal + Sabzi + Dessert]\n  Picks --> Cart[CartContext]` },
+    { id:'order-write', num:'07', title:'Cart → Firestore Order Write', meta:'Saves ticket & opens tracker', desc:'Moves diner selections from browser memory into real-time Firestore storage.',
+      steps:[
+        { role:'Trigger', title:'Place Order', file:'CartDrawer.tsx', cmd:'submitOrder()', text:'Diner confirms table items, thali customizations, and special notes.' },
+        { role:'Persist', title:'Firestore Write', file:'firebaseSyncService.ts', cmd:'saveOrderToFirestore()', text:'Writes the new ticket under tenants/{id}/orders with status "received" and serverTimestamp.' },
+        { role:'Mirror', title:'Optional REST Sync', file:'server.ts', cmd:'POST /api/orders', text:'Rate-limited by orderSubmissionLimiter for backend validation and sync.' },
+        { role:'Reset', title:'Clear & Track', file:'OrderStatusPage.tsx', cmd:'navigate(/order-status/:id)', text:'Clears cart, stores active order ID under tenant scope, and opens live order tracking.' }
+      ],
+      ascii:`[CartDrawer "Place Order"] -> [CartContext.submitOrder()] -> [saveOrderToFirestore()]\n                                                                       |\n                                                                       v\n                      [/order-status/:id] <- [Firestore: tenants/{id}/orders/{id}]`,
+      pseudo:`SUBMIT_ORDER(cart):\n  doc = { tenantId, table, floor, items: cart.items, status: "received" }\n  id = WRITE firestore("tenants/{tenantId}/orders", doc)\n  cart.clear()\n  NAVIGATE "/order-status/" + id`,
+      mermaid:`flowchart LR\n  Drawer[CartDrawer] --> Cart[CartContext]\n  Cart --> Sync[saveOrderToFirestore]\n  Sync --> DB[(Firestore orders)]\n  DB --> Track[OrderStatusPage]` },
+    { id:'kds', num:'08', title:'Kitchen KDS Alert & Bump', meta:'Real-time chime, TTS & shortcuts', desc:'How incoming orders ring and speak in the kitchen, then advance across every connected device.',
+      steps:[
+        { role:'Push', title:'Live Snapshot', file:'KitchenKds.tsx', cmd:'onSnapshot(orders)', text:'Firestore pushes every new or updated ticket straight to the kitchen display.' },
+        { role:'Detect', title:'New Ticket Check', file:'seenOrderIdsRef', cmd:'status == "received" && !snoozed', text:'Compares against already-seen IDs so chimes only ring for genuinely new orders.' },
+        { role:'Alert', title:'Chime & Speech', file:'kitchenSpeechService.ts', cmd:'playAcousticAlertChime() + TTS', text:'Plays a Web Audio bell chime and announces table & dish highlights via Web Speech API.' },
+        { role:'Bump', title:'Advance Status', file:'KitchenShortcutsBar.tsx', cmd:'updateOrderStatusInFirestore()', text:'Chef clicks Bump or uses a keyboard shortcut: received → preparing → ready → delivered.' }
+      ],
+      ascii:`[Firestore onSnapshot] -> [KitchenKds] -> New & Not Snoozed? -> [Chime + TTS Voice]\n                                |\n                                v  Chef presses Bump / Shortcut\n                [updateOrderStatusInFirestore: received -> preparing -> ready -> delivered]`,
+      pseudo:`ON_KDS_TICKET(orders):\n  FOR t IN orders WHERE t.status == "received" AND t.id NOT IN seen:\n    IF NOT snoozed: playAcousticAlertChime(); speakOrderAnnouncement(t)\n\nON_BUMP(t):\n  UPDATE firestore(t.id, { status: nextStatus(t.status) })`,
+      mermaid:`flowchart LR\n  DB[(Firestore)] -->|onSnapshot| KDS[KitchenKds]\n  KDS -->|new ticket| Audio[Chime + TTS]\n  KDS -->|bump| DB` },
+    { id:'tracker', num:'09', title:'Live Order Status Tracking', meta:'Diner, Dispatch & Cashier sync', desc:'Single Firestore document drives real-time progress across the diner phone and every staff desk.',
+      steps:[
+        { role:'Listen', title:'Subscribe Doc', file:'OrderStatusPage.tsx', cmd:'onSnapshot(orderId)', text:'Opens a lightweight listener scoped strictly to the diner order ID.' },
+        { role:'Update', title:'Staff Transitions', file:'DispatchPanel / CashierPanel', cmd:'PATCH /api/orders/:id', text:'Kitchen, runner, and cashier terminals all read and update the same status lifecycle.' },
+        { role:'Render', title:'Progress Stepper', file:'OrderStatusPage.tsx', cmd:'received → preparing → ready → delivered', text:'Updates the diner screen smoothly without any manual refresh.' }
+      ],
+      ascii:`[KitchenKds / Dispatch / Cashier] ---> [Firestore order doc] ---> [Diner OrderStatusPage]\n                                           status changes            updates live stepper`,
+      pseudo:`WATCH_ORDER(orderId):\n  SUBSCRIBE firestore("tenants/{id}/orders/" + orderId)\n  ON change(doc): RENDER progressStage(doc.status)`,
+      mermaid:`flowchart LR\n  Staff[KDS / Dispatch / Cashier] --> DB[(Order Doc)]\n  DB --> Phone[Diner OrderStatusPage]` },
+    { id:'isolation', num:'10', title:'Multi-Tenant Isolation & Logout', meta:'Zero cross-restaurant leakage', desc:'Separates live restaurants from each other and keeps Demo Sandbox strictly in temporary sessionStorage.',
+      steps:[
+        { role:'Check', title:'Detect Demo Mode', file:'tenantIsolation.ts', cmd:'isDemoModeRoute()', text:'Checks /demo, ?demo=true, or ?preview=sandbox.' },
+        { role:'Scope', title:'Prefix Keys', file:'tenantIsolation.ts', cmd:'getScopedStorageKey()', text:'Demo writes to sessionStorage ("demo_sandbox::*"); live restaurants write to localStorage ("tenant:<slug>::*").' },
+        { role:'Logout', title:'Full Purge', file:'clearAllAuthAndSessionStorage()', cmd:'dispatch shk-auth-cleared', text:'Removes ephemeral session, PIN cache, active table, and demo keys across both storage engines.' },
+        { role:'Guard', title:'Lock Panels', file:'RoleRouteGuard.tsx', cmd:'Redirect /access-denied', text:'All React contexts listen for shk-auth-cleared and immediately drop privileged state.' }
+      ],
+      ascii:`Demo Route (/demo)   -> sessionStorage["demo_sandbox::*"]\nTenant A (?tenant=a) -> localStorage["tenant:a::*"]\nTenant B (?tenant=b) -> localStorage["tenant:b::*"]\nLogout()             -> purge ephemeral + PIN + demo keys -> emit "shk-auth-cleared"`,
+      pseudo:`GET_STORAGE(isDemo, tenantId, key):\n  IF isDemo: RETURN sessionStorage["demo_sandbox::" + key]\n  ELSE:      RETURN localStorage["tenant:" + tenantId + "::" + key]`,
+      mermaid:`flowchart TD\n  Write[Write Key] --> IsDemo{Demo Mode?}\n  IsDemo -->|Yes| Sess[sessionStorage: demo_sandbox::*]\n  IsDemo -->|No| Loc[localStorage: tenant:slug::*]` },
+    { id:'manager-crud', num:'11', title:'Manager CRUD & Confirm Dialogs', meta:'Iframe-safe confirmations', desc:'Replaces native browser confirm/alert popups with accessible in-app modals across all admin and manager tools.',
+      steps:[
+        { role:'Trigger', title:'Delete / Reset', file:'MenuCatalogTab / LiveDispatchTab', cmd:'handleDelete()', text:'User taps a destructive action inside an admin or manager panel.' },
+        { role:'Confirm', title:'In-App Dialog', file:'ConfirmDialogContext.tsx', cmd:'await confirm({ tone: "danger" })', text:'Renders a styled React dialog that always works inside embedded iframes.' },
+        { role:'Mutate', title:'Persist Change', file:'MenuContext.tsx', cmd:'Firestore delete/update', text:'Only proceeds if confirmed, then updates Firestore and local context.' },
+        { role:'Feedback', title:'Toast Notice', file:'ToastContext.tsx', cmd:'toast.success()', text:'Shows a non-blocking status message confirming the action completed.' }
+      ],
+      ascii:`[Delete Button] -> [await useConfirmDialog()] -> Confirmed? -> [Firestore Mutation] -> [Toast]`,
+      pseudo:`ON_DELETE(item):\n  ok = AWAIT confirm({ title: "Delete?", tone: "danger" })\n  IF NOT ok: RETURN\n  DELETE firestore(item.path)\n  toast.success("Removed")`,
+      mermaid:`flowchart LR\n  Btn[Delete Action] --> Dlg[useConfirmDialog]\n  Dlg -->|Confirmed| DB[(Firestore)]\n  DB --> Toast[useToast]` },
+    { id:'super-admin', num:'12', title:'Super Admin Governance & DNS', meta:'Rate-limited Express APIs', desc:'Platform owners approve tenants, suspend/activate accounts, verify custom domains, and inspect audit logs.',
+      steps:[
+        { role:'Access', title:'Control Plane', file:'SuperAdminDashboard.tsx', cmd:'role == "super-admin"', text:'Protected by RoleRouteGuard and isolated workspace chrome.' },
+        { role:'Confirm', title:'Approve / Suspend', file:'SuperAdminTab.tsx', cmd:'useConfirmDialog()', text:'Confirms tenant suspension, activation, or verification actions safely.' },
+        { role:'API', title:'Express Guards', file:'server.ts', cmd:'PATCH /api/tenants/:id/*', text:'Runs adminControlLimiter + requireSuperAdmin middleware before modifying records.' },
+        { role:'DNS', title:'Domain Verify', file:'server.ts', cmd:'POST /api/domains/verify', text:'Checks CNAME/TXT records and binds custom domains straight into QR URL generation.' },
+        { role:'Audit', title:'Log Event', file:'GET /api/security/audit', text:'Records immutable governance actions for compliance and troubleshooting.' }
+      ],
+      ascii:`[SuperAdminDashboard] -> [Express server.ts] (adminControlLimiter + requireSuperAdmin)\n                               |\n            +------------------+------------------+\n            v                  v                  v\n     [Tenant Status]    [DNS Custom Domain]  [Audit Logs]`,
+      pseudo:`SUSPEND_TENANT(id):\n  IF NOT AWAIT confirm({ tone: "danger" }): RETURN\n  PATCH /api/tenants/{id}/suspend (super-admin token)\n  WRITE audit_logs("SUSPEND", id)`,
+      mermaid:`flowchart LR\n  SA[SuperAdminDashboard] --> API[server.ts Express]\n  API --> T[Tenants Collection]\n  API --> D[Custom Domain DNS]\n  API --> A[Security Audit Logs]` }
+  ];
+
+  let activeFlowIdx = 0, activeStepIdx = 0, activeTab = 'ascii', timer = null;
+  const flowNav = document.getElementById('flowNav');
+  const stageKicker = document.getElementById('stageKicker');
+  const stageTitle = document.getElementById('stageTitle');
+  const stageDesc = document.getElementById('stageDesc');
+  const pipeline = document.getElementById('pipeline');
+  const detailStepLabel = document.getElementById('detailStepLabel');
+  const detailCmd = document.getElementById('detailCmd');
+  const detailText = document.getElementById('detailText');
+  const detailNext = document.getElementById('detailNext');
+  const codeBody = document.getElementById('codeBody');
+  const playBtn = document.getElementById('playBtn');
+  const copyTabBtn = document.getElementById('copyTabBtn');
+
+  function stopAutoPlay() { if (timer) { clearInterval(timer); timer = null; } playBtn.textContent = 'Auto-Play'; }
+  function renderNav() {
+    flowNav.innerHTML = '';
+    FLOWS.forEach((f, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'flow-item' + (idx === activeFlowIdx ? ' active' : '');
+      btn.innerHTML = `<span class="flow-num">${f.num}</span><span><div class="flow-name">${f.title}</div><div class="flow-meta">${f.meta}</div></span>`;
+      btn.addEventListener('click', () => { stopAutoPlay(); activeFlowIdx = idx; activeStepIdx = 0; render(); });
+      flowNav.appendChild(btn);
+    });
+  }
+  function render() {
+    const f = FLOWS[activeFlowIdx];
+    const step = f.steps[activeStepIdx];
+    renderNav();
+    stageKicker.textContent = `Flow ${f.num} of ${FLOWS.length}`;
+    stageTitle.textContent = f.title;
+    stageDesc.textContent = f.desc;
+    pipeline.innerHTML = '';
+    f.steps.forEach((s, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'step-card' + (idx === activeStepIdx ? ' active' : idx < activeStepIdx ? ' visited' : '');
+      card.innerHTML = `<span class="step-role">${idx + 1}. ${s.role}</span><span class="step-title">${s.title}</span><span class="step-file">${s.file}</span>`;
+      card.addEventListener('click', () => { stopAutoPlay(); activeStepIdx = idx; render(); });
+      pipeline.appendChild(card);
+      if (idx < f.steps.length - 1) {
+        const conn = document.createElement('div');
+        conn.className = 'arrow-conn' + (idx === activeStepIdx ? ' lit' : '');
+        conn.innerHTML = '<div class="arrow-line"></div>';
+        pipeline.appendChild(conn);
+      }
+    });
+    detailStepLabel.textContent = `STEP ${activeStepIdx + 1} / ${f.steps.length} — ${step.role.toUpperCase()}`;
+    detailCmd.textContent = step.cmd;
+    detailText.textContent = step.text;
+    const next = f.steps[activeStepIdx + 1];
+    detailNext.textContent = next ? `Next command → ${next.title} (${next.file})` : 'End of this flow. Click Next to jump to the following workflow.';
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+    codeBody.textContent = f[activeTab];
+  }
+  document.getElementById('prevBtn').addEventListener('click', () => { stopAutoPlay(); if (activeStepIdx > 0) activeStepIdx--; else if (activeFlowIdx > 0) { activeFlowIdx--; activeStepIdx = FLOWS[activeFlowIdx].steps.length - 1; } render(); });
+  document.getElementById('nextBtn').addEventListener('click', () => { stopAutoPlay(); const f = FLOWS[activeFlowIdx]; if (activeStepIdx < f.steps.length - 1) activeStepIdx++; else { activeFlowIdx = (activeFlowIdx + 1) % FLOWS.length; activeStepIdx = 0; } render(); });
+  playBtn.addEventListener('click', () => { if (timer) { stopAutoPlay(); return; } playBtn.textContent = 'Pause'; timer = setInterval(() => { const f = FLOWS[activeFlowIdx]; activeStepIdx = activeStepIdx < f.steps.length - 1 ? activeStepIdx + 1 : 0; render(); }, 1700); });
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => { activeTab = btn.dataset.tab; render(); }));
+  function copyText(text, btn, label) { navigator.clipboard?.writeText(text).then(() => { const prev = btn.textContent; btn.textContent = label || 'Copied!'; setTimeout(() => { btn.textContent = prev; }, 1400); }); }
+  copyTabBtn.addEventListener('click', () => copyText(FLOWS[activeFlowIdx][activeTab], copyTabBtn, 'Copied!'));
+  document.getElementById('copyAllMdBtn').addEventListener('click', (e) => copyText(FLOWS[activeFlowIdx].mermaid, e.currentTarget, 'Mermaid Copied!'));
+  document.getElementById('printAll').innerHTML = `<h1 style="font-family:var(--font-display);color:#1e3d2f;margin:0 0 14px;">Multi-Tenant QR Menu Platform — All 12 Command Flows</h1>` + FLOWS.map(f => `<div class="print-flow"><h2>${f.num}. ${f.title}</h2><p>${f.desc}</p><pre>${f.ascii}</pre><pre>${f.pseudo}</pre></div>`).join('');
+  document.getElementById('printAllBtn').addEventListener('click', () => window.print());
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny global catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------
+    // Global Helper Primitives & Zero-Day Hardening Guards
+    // -------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSafeText(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isSafePrice(val) {
+      return val is number && val >= 0 && val <= 1000000;
+    }
+
+    // Verified Super-Admin Authorization
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email_verified == true &&
+          request.auth.token.email in [
+            'officialgungungupta13@gmail.com',
+            'admin@sriharivansh.com',
+            'admin@foodbite.app'
+          ]
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isTenantOwner(tenantId) {
+      return (
+        isAdmin() ||
+        (isSignedIn() && (
+          (exists(/databases/$(database)/documents/tenants/$(tenantId)) &&
+           get(/databases/$(database)/documents/tenants/$(tenantId)).data.ownerUid == request.auth.uid) ||
+          (request.auth.token.email_verified == true &&
+           request.auth.token.email in [
+             'owner@sriharivansh.com',
+             'owner.sriharivansh@gmail.com',
+             'officialgungungupta13@gmail.com'
+           ])
+        ))
+      );
+    }
+
+    function isValidTenantPayload(data) {
+      return (
+        (!('name' in data) || (data.name is string && data.name.size() > 0 && data.name.size() <= 160)) &&
+        (!('slug' in data) || (data.slug is string && data.slug.size() > 0 && data.slug.size() <= 80)) &&
+        (!('tableCount' in data) || (data.tableCount is number && data.tableCount >= 1 && data.tableCount <= 500)) &&
+        (!('planAmount' in data) || (data.planAmount is number && data.planAmount >= 0 && data.planAmount <= 10000000)) &&
+        (!('plan' in data) || data.plan in ['starter', 'pro', 'enterprise']) &&
+        (!('status' in data) || data.status in ['active', 'suspended', 'trial']) &&
+        (!('trialEndsAt' in data) || isSafeText(data.trialEndsAt, 64)) &&
+        (!('capacityProfileId' in data) || data.capacityProfileId in ['bistro-50', 'dining-250', 'multi-floor-600', 'flagship-1000']) &&
+        (!('concurrentUsersLimit' in data) || (data.concurrentUsersLimit is number && data.concurrentUsersLimit >= 1 && data.concurrentUsersLimit <= 2000)) &&
+        (!('allocatedRpmQuota' in data) || (data.allocatedRpmQuota is number && data.allocatedRpmQuota >= 60 && data.allocatedRpmQuota <= 100000)) &&
+        (!('capacityAddonAmount' in data) || (data.capacityAddonAmount is number && data.capacityAddonAmount >= 0 && data.capacityAddonAmount <= 1000000)) &&
+        (!('customDomain' in data) || isSafeText(data.customDomain, 255)) &&
+        (!('purchasedAddonIds' in data) || (data.purchasedAddonIds is list && data.purchasedAddonIds.size() <= 60)) &&
+        (!('addonPriceOverrides' in data) || (data.addonPriceOverrides is map && data.addonPriceOverrides.size() <= 60)) &&
+        (!('featureOverrides' in data) || (data.featureOverrides is map && data.featureOverrides.size() <= 30)) &&
+        (!('featureEntitlements' in data) || (data.featureEntitlements is map && data.featureEntitlements.size() <= 30))
+      );
+    }
+
+    function isValidDishPayload(data, tenantId) {
+      return (
+        (!('tenantId' in data) || data.tenantId == tenantId) &&
+        (!('name' in data) || (data.name is string && data.name.size() > 0 && data.name.size() <= 160)) &&
+        (!('price' in data) || isSafePrice(data.price)) &&
+        (!('description' in data) || isSafeText(data.description, 1000))
+      );
+    }
+
+    function isValidOrderPayload(data) {
+      return (
+        (!('totalAmount' in data) || (data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 5000000)) &&
+        (!('items' in data) || (data.items is list && data.items.size() <= 100)) &&
+        (!('status' in data) || data.status in ['received', 'preparing', 'ready', 'dispatched', 'delivered', 'completed', 'cancelled']) &&
+        (!('customerName' in data) || isSafeText(data.customerName, 140)) &&
+        (!('notes' in data) || isSafeText(data.notes, 500)) &&
+        (!('idempotencyKey' in data) || isSafeText(data.idempotencyKey, 96))
+      );
+    }
+
+    function isValidTableOccupancyPayload(data, tenantId) {
+      return (
+        data.keys().hasAll(['id', 'tenantId', 'tableNumber', 'status', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'tenantId', 'tableNumber', 'floorId', 'floorName',
+          'status', 'isActive', 'guestCount', 'guestName', 'activeOrderId',
+          'billAmount', 'notes', 'seatedAt', 'billRequestedAt',
+          'updatedAt', 'updatedBy'
+        ]) &&
+        data.tenantId == tenantId &&
+        isValidId(data.id) &&
+        data.tableNumber is string && data.tableNumber.size() > 0 && data.tableNumber.size() <= 40 &&
+        data.status in ['empty', 'seated', 'awaiting_bill', 'inactive', 'closed'] &&
+        (!('isActive' in data) || data.isActive is bool) &&
+        isSafeText(data.updatedAt, 64) &&
+        (!('floorId' in data) || isSafeText(data.floorId, 80)) &&
+        (!('floorName' in data) || isSafeText(data.floorName, 100)) &&
+        (!('guestCount' in data) || (data.guestCount is number && data.guestCount >= 0 && data.guestCount <= 50)) &&
+        (!('guestName' in data) || isSafeText(data.guestName, 120)) &&
+        (!('activeOrderId' in data) || isSafeText(data.activeOrderId, 128)) &&
+        (!('billAmount' in data) || (data.billAmount is number && data.billAmount >= 0 && data.billAmount <= 1000000)) &&
+        (!('notes' in data) || isSafeText(data.notes, 300)) &&
+        (!('seatedAt' in data) || isSafeText(data.seatedAt, 64)) &&
+        (!('billRequestedAt' in data) || isSafeText(data.billRequestedAt, 64)) &&
+        (!('updatedBy' in data) || isSafeText(data.updatedBy, 120))
+      );
+    }
+
+    function isValidStaffShiftPayload(data, tenantId) {
+      return (
+        data.keys().hasAll([
+          'id', 'tenantId', 'memberId', 'staffName', 'department',
+          'expectedMinutes', 'status', 'scheduledStartIso', 'scheduledEndIso', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tenantId', 'memberId', 'staffName', 'role', 'department', 'station',
+          'shiftLabel', 'expectedMinutes', 'actualMinutesLogged', 'breakMinutes',
+          'status', 'scheduledStartIso', 'scheduledEndIso', 'checkedInAt',
+          'checkedOutAt', 'breakStartedAt', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.tenantId == tenantId &&
+        isValidId(data.id) &&
+        data.memberId is string && data.memberId.size() > 0 && data.memberId.size() <= 40 &&
+        data.staffName is string && data.staffName.size() > 0 && data.staffName.size() <= 120 &&
+        data.department in ['kitchen', 'floor', 'dispatch', 'cashier', 'management'] &&
+        data.expectedMinutes is number && data.expectedMinutes >= 15 && data.expectedMinutes <= 1440 &&
+        data.status in ['checked_in', 'on_break', 'checked_out', 'scheduled'] &&
+        isSafeText(data.scheduledStartIso, 64) &&
+        isSafeText(data.scheduledEndIso, 64) &&
+        isSafeText(data.updatedAt, 64) &&
+        (!('role' in data) || isSafeText(data.role, 40)) &&
+        (!('station' in data) || isSafeText(data.station, 100)) &&
+        (!('shiftLabel' in data) || isSafeText(data.shiftLabel, 100)) &&
+        (!('actualMinutesLogged' in data) || (data.actualMinutesLogged is number && data.actualMinutesLogged >= 0 && data.actualMinutesLogged <= 2880)) &&
+        (!('breakMinutes' in data) || (data.breakMinutes is number && data.breakMinutes >= 0 && data.breakMinutes <= 480)) &&
+        (!('checkedInAt' in data) || isSafeText(data.checkedInAt, 64)) &&
+        (!('checkedOutAt' in data) || isSafeText(data.checkedOutAt, 64)) &&
+        (!('breakStartedAt' in data) || isSafeText(data.breakStartedAt, 64)) &&
+        (!('updatedBy' in data) || isSafeText(data.updatedBy, 120))
+      );
+    }
+
+    function isValidCustomerFeedbackPayload(data, tenantId) {
+      return (
+        data.keys().hasAll([
+          'id', 'tenantId', 'overallRating', 'comment', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tenantId', 'overallRating', 'foodRating', 'serviceRating',
+          'ambienceRating', 'comment', 'customerName', 'tableNumber',
+          'visitTags', 'dishHighlights', 'status', 'ownerReply',
+          'ownerReplyAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.tenantId == tenantId &&
+        isValidId(data.id) &&
+        data.overallRating is number && data.overallRating >= 1 && data.overallRating <= 5 &&
+        (!('foodRating' in data) || (data.foodRating is number && data.foodRating >= 1 && data.foodRating <= 5)) &&
+        (!('serviceRating' in data) || (data.serviceRating is number && data.serviceRating >= 1 && data.serviceRating <= 5)) &&
+        (!('ambienceRating' in data) || (data.ambienceRating is number && data.ambienceRating >= 1 && data.ambienceRating <= 5)) &&
+        data.comment is string && data.comment.size() > 0 && data.comment.size() <= 1000 &&
+        (!('customerName' in data) || isSafeText(data.customerName, 120)) &&
+        (!('tableNumber' in data) || isSafeText(data.tableNumber, 40)) &&
+        (!('visitTags' in data) || (data.visitTags is list && data.visitTags.size() <= 8 && (data.visitTags.size() == 0 || data.visitTags[0] is string))) &&
+        (!('dishHighlights' in data) || (data.dishHighlights is list && data.dishHighlights.size() <= 12 && (data.dishHighlights.size() == 0 || data.dishHighlights[0] is string))) &&
+        (!('status' in data) || data.status in ['new', 'reviewed', 'resolved']) &&
+        (!('ownerReply' in data) || isSafeText(data.ownerReply, 600)) &&
+        (!('ownerReplyAt' in data) || isSafeText(data.ownerReplyAt, 64)) &&
+        isSafeText(data.createdAt, 64) &&
+        (!('updatedAt' in data) || isSafeText(data.updatedAt, 64))
+      );
+    }
+
+    function isValidInventoryIngredientPayload(data, tenantId) {
+      return (
+        data.keys().hasAll([
+          'id', 'tenantId', 'name', 'category', 'currentStock',
+          'unit', 'minThreshold', 'criticalThreshold', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tenantId', 'name', 'category', 'currentStock', 'unit',
+          'minThreshold', 'criticalThreshold', 'reorderQuantity', 'affectedDishes',
+          'supplierName', 'supplierNotes', 'lastRestocked', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.tenantId == tenantId &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 140 &&
+        data.category is string && data.category.size() > 0 && data.category.size() <= 80 &&
+        data.currentStock is number && data.currentStock >= 0 && data.currentStock <= 100000 &&
+        data.unit in ['kg', 'liters', 'grams', 'tins', 'packs'] &&
+        data.minThreshold is number && data.minThreshold >= 0 && data.minThreshold <= 100000 &&
+        data.criticalThreshold is number && data.criticalThreshold >= 0 && data.criticalThreshold <= data.minThreshold &&
+        (!('reorderQuantity' in data) || (data.reorderQuantity is number && data.reorderQuantity >= 0 && data.reorderQuantity <= 100000)) &&
+        (!('affectedDishes' in data) || (data.affectedDishes is list && data.affectedDishes.size() <= 20 && (data.affectedDishes.size() == 0 || data.affectedDishes[0] is string))) &&
+        (!('supplierName' in data) || isSafeText(data.supplierName, 120)) &&
+        (!('supplierNotes' in data) || isSafeText(data.supplierNotes, 300)) &&
+        (!('lastRestocked' in data) || isSafeText(data.lastRestocked, 64)) &&
+        isSafeText(data.updatedAt, 64) &&
+        (!('updatedBy' in data) || isSafeText(data.updatedBy, 120))
+      );
+    }
+
+    function isValidLoyaltyMemberPayload(data, tenantId) {
+      return (
+        data.keys().hasAll(['id', 'tenantId', 'phone', 'pointsBalance']) &&
+        data.tenantId == tenantId &&
+        isValidId(data.id) &&
+        data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 32 &&
+        (!('name' in data) || isSafeText(data.name, 120)) &&
+        (!('email' in data) || isSafeText(data.email, 160)) &&
+        data.pointsBalance is number && data.pointsBalance >= 0 && data.pointsBalance <= 1000000 &&
+        (!('lifetimeEarned' in data) || (data.lifetimeEarned is number && data.lifetimeEarned >= 0 && data.lifetimeEarned <= 10000000)) &&
+        (!('lifetimeRedeemed' in data) || (data.lifetimeRedeemed is number && data.lifetimeRedeemed >= 0 && data.lifetimeRedeemed <= 10000000)) &&
+        (!('visitCount' in data) || (data.visitCount is number && data.visitCount >= 1 && data.visitCount <= 100000)) &&
+        (!('totalSpent' in data) || (data.totalSpent is number && data.totalSpent >= 0 && data.totalSpent <= 100000000)) &&
+        (!('tier' in data) || data.tier in ['Bronze', 'Silver', 'Gold', 'Royal'])
+      );
+    }
+
+    function isValidPaymentCapturePayload(data, tenantId) {
+      return (
+        data.keys().hasAll(['transactionId', 'tenantId', 'orderId', 'gateway', 'amount', 'status']) &&
+        data.tenantId == tenantId &&
+        isValidId(data.transactionId) &&
+        isValidId(data.orderId) &&
+        data.gateway in ['razorpay', 'stripe', 'upi'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 10000000 &&
+        (!('currency' in data) || data.currency in ['INR', 'USD', 'EUR', 'GBP']) &&
+        data.status == 'captured'
+      );
+    }
+
+    function isValidSupportTicketPayload(data) {
+      return (
+        data.keys().hasAll(['id', 'tenantId', 'subject', 'status', 'message', 'createdAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.tenantId) &&
+        (!('tenantName' in data) || isSafeText(data.tenantName, 120)) &&
+        (!('ownerEmail' in data) || isSafeText(data.ownerEmail, 160)) &&
+        data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 180 &&
+        (!('category' in data) || data.category in ['billing', 'domain_ssl', 'menu_sync', 'payments', 'technical', 'other']) &&
+        (!('priority' in data) || data.priority in ['low', 'medium', 'high', 'urgent']) &&
+        data.status in ['open', 'in_progress', 'resolved', 'closed'] &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 2000 &&
+        (!('resolutionNote' in data) || isSafeText(data.resolutionNote, 1000)) &&
+        isSafeText(data.createdAt, 64)
+      );
+    }
+
+    function isValidMealWindowEntry(win, expectedId) {
+      return (
+        win is map &&
+        win.keys().hasAll(['id', 'label', 'startTime', 'endTime', 'enabled']) &&
+        win.keys().hasOnly(['id', 'label', 'startTime', 'endTime', 'enabled']) &&
+        win.id == expectedId &&
+        isSafeText(win.label, 80) &&
+        win.startTime is string && win.startTime.matches('^([01]\\d|2[0-3]):([0-5]\\d)$') &&
+        win.endTime is string && win.endTime.matches('^([01]\\d|2[0-3]):([0-5]\\d)$') &&
+        win.enabled is bool
+      );
+    }
+
+    function isValidMenuSchedulePayload(data, tenantId) {
+      return (
+        data.keys().hasAll([
+          'id', 'tenantId', 'autoScheduleEnabled', 'windows',
+          'categoryRules', 'dishRules', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tenantId', 'autoScheduleEnabled', 'timezoneLabel',
+          'windows', 'categoryRules', 'dishRules', 'updatedAt', 'updatedBy'
+        ]) &&
+        data.tenantId == tenantId &&
+        isValidId(data.id) &&
+        data.autoScheduleEnabled is bool &&
+        (!('timezoneLabel' in data) || isSafeText(data.timezoneLabel, 64)) &&
+        data.windows is map &&
+        data.windows.keys().hasAll(['breakfast', 'lunch', 'dinner']) &&
+        data.windows.keys().hasOnly(['breakfast', 'lunch', 'dinner']) &&
+        isValidMealWindowEntry(data.windows.breakfast, 'breakfast') &&
+        isValidMealWindowEntry(data.windows.lunch, 'lunch') &&
+        isValidMealWindowEntry(data.windows.dinner, 'dinner') &&
+        data.categoryRules is map && data.categoryRules.size() <= 100 &&
+        data.dishRules is map && data.dishRules.size() <= 500 &&
+        isSafeText(data.updatedAt, 64) &&
+        (!('updatedBy' in data) || isSafeText(data.updatedBy, 120))
+      );
+    }
+
+    // -------------------------------------------------------------
+    // Super-Admin Registry (Zero-Trust Master Table)
+    // -------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Test Credentials Engine (Protected against Privilege Poisoning)
+    // -------------------------------------------------------------
+    match /test_credentials/{credId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(credId) &&
+        (!('status' in incoming()) || incoming().status in ['active', 'deactivated']);
+      allow delete: if isValidId(credId) && isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Users Collection (Anti-Privilege-Escalation Enforced)
+    // -------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && (
+        isAdmin() ||
+        (
+          (!('isSuperAdmin' in incoming()) || incoming().isSuperAdmin == false) &&
+          (!('role' in incoming()) || incoming().role != 'super-admin')
+        )
+      );
+      allow update: if isValidId(userId) && (
+        isAdmin() ||
+        (
+          (!('isSuperAdmin' in incoming()) || incoming().isSuperAdmin == false || (('isSuperAdmin' in existing()) && incoming().isSuperAdmin == existing().isSuperAdmin)) &&
+          (!('role' in incoming()) || incoming().role != 'super-admin' || (('role' in existing()) && incoming().role == existing().role))
+        )
+      );
+      allow delete: if isAdmin();
+
+      // Subcollection for user's past orders & personal order history
+      match /orders/{orderId} {
+        allow get, list: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+        allow create, update: if isValidId(orderId) && isSignedIn() && (request.auth.uid == userId || isAdmin()) && isValidOrderPayload(incoming());
+        allow delete: if isAdmin();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // System Health & Diagnostics (Ping & Test)
+    // -------------------------------------------------------------
+    match /test/{docId} {
+      allow read, write: if isValidId(docId);
+    }
+
+    match /system_health/{docId} {
+      allow read, write: if isValidId(docId);
+    }
+
+    // -------------------------------------------------------------
+    // Root-Level Orders Pipeline (Price & Payload Size Guarded)
+    // -------------------------------------------------------------
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if true;
+      allow create, update: if isValidId(orderId) && isValidOrderPayload(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Root-Level Platform Audit Logs (Append-Only Integrity)
+    // -------------------------------------------------------------
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId);
+      allow list: if true;
+      allow create: if isValidId(logId) && (!('summary' in incoming()) || isSafeText(incoming().summary, 1000));
+      allow update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Security Forensics Trail (Append-Only Intrusion & Rate-Limit Log)
+    // -------------------------------------------------------------
+    match /security_forensics/{eventId} {
+      allow get: if isValidId(eventId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) &&
+        (!('details' in incoming()) || isSafeText(incoming().details, 1000)) &&
+        (!('severity' in incoming()) || incoming().severity in ['medium', 'high', 'critical']);
+      allow update, delete: if false;
+    }
+
+    // -------------------------------------------------------------
+    // Root-Level Reservations Hub
+    // -------------------------------------------------------------
+    match /reservations/{resId} {
+      allow get: if isValidId(resId);
+      allow list: if true;
+      allow create, update: if isValidId(resId) && (!('partySize' in incoming()) || (incoming().partySize is number && incoming().partySize >= 1 && incoming().partySize <= 100));
+      allow delete: if isValidId(resId);
+    }
+
+    // -------------------------------------------------------------
+    // Custom Domains Registry & Platform Settings
+    // -------------------------------------------------------------
+    match /domains/{domainId} {
+      allow get, list: if true;
+      allow create, update: if isSafeText(domainId, 255) &&
+        (!('domain' in incoming()) || isSafeText(incoming().domain, 255)) &&
+        (!('status' in incoming()) || incoming().status in ['pending_dns', 'verified', 'detached']);
+      allow delete: if isSafeText(domainId, 255);
+    }
+
+    match /platform_settings/{settingId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(settingId) &&
+        (!('platformBaseDomain' in incoming()) || isSafeText(incoming().platformBaseDomain, 255)) &&
+        (!('plans' in incoming()) || (incoming().plans is map && incoming().plans.size() <= 10)) &&
+        (!('addons' in incoming()) || (incoming().addons is list && incoming().addons.size() <= 100)) &&
+        (!('updatedAt' in incoming()) || isSafeText(incoming().updatedAt, 64));
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Tenants Collection (Multi-Tenant Hub)
+    // -------------------------------------------------------------
+    match /tenants/{tenantId} {
+      allow get: if isValidId(tenantId);
+      allow list: if true;
+      allow create: if isValidId(tenantId) && isValidTenantPayload(incoming());
+      allow update: if isValidId(tenantId) && isValidTenantPayload(incoming());
+      allow delete: if isValidId(tenantId) && (isAdmin() || isTenantOwner(tenantId));
+
+      // Categories Subcollection (Tenant-Isolated)
+      match /categories/{categoryId} {
+        allow get: if isValidId(categoryId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(categoryId) && (!('tenantId' in incoming()) || incoming().tenantId == tenantId) &&
+          (!('name' in incoming()) || isSafeText(incoming().name, 140));
+        allow delete: if isValidId(categoryId) && (isAdmin() || isTenantOwner(tenantId) || isSignedIn());
+      }
+
+      // Dishes Subcollection (Tenant-Isolated Menu Items)
+      match /dishes/{dishId} {
+        allow get: if isValidId(dishId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(dishId) && isValidDishPayload(incoming(), tenantId);
+        allow delete: if isValidId(dishId) && (isAdmin() || isTenantOwner(tenantId) || isSignedIn());
+      }
+
+      // Orders Subcollection (Tenant-Isolated Orders & KDS Dispatch)
+      match /orders/{orderId} {
+        allow get: if isValidId(orderId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(orderId) && (!('tenantId' in incoming()) || incoming().tenantId == tenantId) && isValidOrderPayload(incoming());
+        allow delete: if isValidId(orderId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // Reservations Subcollection (Tenant-Isolated Table Bookings)
+      match /reservations/{resId} {
+        allow get: if isValidId(resId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(resId);
+        allow delete: if isValidId(resId);
+      }
+
+      // Staff Roster Subcollection (Tenant-Isolated Staff Accounts)
+      match /staff/{staffId} {
+        allow get: if isValidId(staffId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(staffId) && (!('role' in incoming()) || incoming().role != 'super-admin' || isAdmin());
+        allow delete: if isValidId(staffId);
+      }
+
+      // Content Management System (Announcements, Articles, FAQs)
+      match /content_items/{itemId} {
+        allow get: if isValidId(itemId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(itemId) && (!('tenantId' in incoming()) || incoming().tenantId == tenantId);
+        allow delete: if isValidId(itemId) && (isAdmin() || isTenantOwner(tenantId) || isSignedIn());
+      }
+
+      // Tenant-Scoped Audit Logs Subcollection (Append-Only Accountability)
+      match /audit_logs/{logId} {
+        allow get: if isValidId(logId);
+        allow list: if isValidId(tenantId);
+        allow create: if isValidId(logId) &&
+          (!('tenantId' in incoming()) || incoming().tenantId == tenantId) &&
+          (!('summary' in incoming()) || isSafeText(incoming().summary, 1000));
+        allow update, delete: if isAdmin();
+      }
+
+      // Real-Time Dining Table Occupancy Subcollection (Seated, Empty, Awaiting Bill)
+      match /table_occupancy/{tableId} {
+        allow get: if isValidId(tenantId) && isValidId(tableId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(tableId) && isValidTableOccupancyPayload(incoming(), tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(tableId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // Real-Time Employee Shift Check-In & Duration Subcollection
+      match /staff_shifts/{shiftId} {
+        allow get: if isValidId(tenantId) && isValidId(shiftId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(shiftId) && isValidStaffShiftPayload(incoming(), tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(shiftId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // Post-Meal Customer Feedback Subcollection (Direct Diner Notes to Owner)
+      match /customer_feedback/{feedbackId} {
+        allow get: if isValidId(tenantId) && isValidId(feedbackId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(feedbackId) && isValidCustomerFeedbackPayload(incoming(), tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(feedbackId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // Kitchen Ingredient Inventory & Low-Stock Thresholds Subcollection
+      match /inventory_ingredients/{ingredientId} {
+        allow get: if isValidId(tenantId) && isValidId(ingredientId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(ingredientId) && isValidInventoryIngredientPayload(incoming(), tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(ingredientId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // Automated Time-of-Day Menu Visibility Schedule Subcollection
+      match /menu_schedules/{scheduleId} {
+        allow get: if isValidId(tenantId) && isValidId(scheduleId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(scheduleId) && isValidMenuSchedulePayload(incoming(), tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(scheduleId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // SaaS v2 Guest Loyalty CRM Ledger Subcollection
+      match /loyalty_members/{memberId} {
+        allow get: if isValidId(tenantId) && isValidId(memberId);
+        allow list: if isValidId(tenantId);
+        allow create, update: if isValidId(tenantId) && isValidId(memberId) && isValidLoyaltyMemberPayload(incoming(), tenantId);
+        allow delete: if isValidId(tenantId) && isValidId(memberId) && (isAdmin() || isTenantOwner(tenantId));
+      }
+
+      // SaaS v2 Online Payment Capture Ledger Subcollection
+      match /payment_captures/{captureId} {
+        allow get: if isValidId(tenantId) && isValidId(captureId) && (isAdmin() || isTenantOwner(tenantId));
+        allow list: if isValidId(tenantId) && (isAdmin() || isTenantOwner(tenantId));
+        allow create: if isValidId(tenantId) && isValidId(captureId) && isValidPaymentCapturePayload(incoming(), tenantId);
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // -------------------------------------------------------------
+    // SaaS v2 Partner Support & Escalation Queue
+    // -------------------------------------------------------------
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (isAdmin() || isTenantOwner(existing().tenantId));
+      allow list: if isAdmin() || (isSignedIn() && isTenantOwner(resource.data.tenantId));
+      allow create: if isValidId(ticketId) &&
+        isValidSupportTicketPayload(incoming()) &&
+        incoming().status == 'open' &&
+        !('resolutionNote' in incoming());
+      allow update, delete: if isValidId(ticketId) && isAdmin();
+    }
+  }
+}

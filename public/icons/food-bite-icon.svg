@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A3323"/>
+      <stop offset="50%" stop-color="#14261A"/>
+      <stop offset="100%" stop-color="#0E1A12"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F3E5AB"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#AA7C11"/>
+    </linearGradient>
+    <linearGradient id="saffronGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFA43A"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="url(#goldGrad)" stroke-width="4" stroke-opacity="0.4"/>
+
+  <!-- Subtle Radial Glow Behind Emblem -->
+  <circle cx="256" cy="235" r="160" fill="#D97706" opacity="0.12"/>
+
+  <!-- QR Frame Brackets -->
+  <g stroke="url(#goldGrad)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none" filter="url(#shadow)">
+    <!-- Top-Left Bracket -->
+    <path d="M 120 170 L 120 130 Q 120 120 130 120 L 170 120" />
+    <!-- Top-Right Bracket -->
+    <path d="M 342 120 L 382 120 Q 392 120 392 130 L 392 170" />
+    <!-- Bottom-Left Bracket -->
+    <path d="M 120 300 L 120 340 Q 120 350 130 350 L 170 350" />
+    <!-- Bottom-Right Bracket -->
+    <path d="M 342 350 L 382 350 Q 392 350 392 340 L 392 300" />
+  </g>
+
+  <!-- Center Dining Cloche & Cutlery Icon -->
+  <g filter="url(#shadow)">
+    <!-- Cloche Cover -->
+    <path d="M 176 250 C 176 180, 336 180, 336 250 Z" fill="url(#goldGrad)"/>
+    <!-- Cloche Handle -->
+    <circle cx="256" cy="180" r="14" fill="url(#goldGrad)"/>
+    <!-- Base Tray Plate -->
+    <path d="M 160 258 C 160 254, 164 252, 168 252 L 344 252 C 348 252, 352 254, 352 258 C 352 262, 348 266, 344 266 L 168 266 C 164 266, 160 262, 160 258 Z" fill="url(#saffronGrad)"/>
+
+    <!-- Fork & Knife Small Accents inside cloche -->
+    <!-- Fork -->
+    <path d="M 226 215 L 226 242 M 221 215 L 221 227 C 221 231, 231 231, 231 227 L 231 215" stroke="#16281D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <!-- Knife -->
+    <path d="M 286 215 C 286 215, 281 222, 281 233 L 286 233 L 286 242" stroke="#16281D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    
+    <!-- Sparkles -->
+    <path d="M 256 136 L 259 144 L 267 147 L 259 150 L 256 158 L 253 150 L 245 147 L 253 144 Z" fill="url(#goldGrad)"/>
+    <path d="M 330 156 L 332 161 L 337 163 L 332 165 L 330 170 L 328 165 L 323 163 L 328 161 Z" fill="url(#saffronGrad)"/>
+  </g>
+
+  <!-- Brand Typography -->
+  <text x="256" y="415" font-family="'Cormorant Garamond', serif, Georgia" font-size="44" font-weight="600" fill="url(#goldGrad)" text-anchor="middle" letter-spacing="4">FOOD BITE</text>
+  <text x="256" y="445" font-family="'DM Sans', sans-serif, Helvetica" font-size="16" font-weight="700" fill="#E2E8F0" text-anchor="middle" letter-spacing="8" opacity="0.8">DIGITAL MENU</text>
+</svg>

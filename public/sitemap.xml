@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
+        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+  <!-- 1. SaaS Product Landing & Platform Overview -->
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/platform</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/product</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+
+  <!-- 2. Post-SaaS Restaurant Landing Showcase & Guest Welcome Gateway -->
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/home</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/welcome</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- 3. Interactive Digital QR Menu & Diner Demo -->
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/menu</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/demo</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+
+  <!-- 4. Dining Experiences, Reservations & Heritage -->
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/office-box</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/reserve</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/heritage</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/contact</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <!-- 5. Restaurant Owner Onboarding & SaaS Documentation -->
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/register-restaurant</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/register</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/feature-list</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/manual</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 6. Privacy, Terms & Compliance -->
+  <url>
+    <loc>https://ais-dev-3aprc7khkgvzoyf5sh5h2b-805593203905.asia-southeast1.run.app/legal</loc>
+    <lastmod>2026-11-19</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+</urlset>

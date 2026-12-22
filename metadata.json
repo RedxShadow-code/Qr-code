@@ -1,0 +1,8 @@
+{
+  "name": "Sri Harivansh Kitchens",
+  "description": "QR digital menu platform and authentic regional Sattvic vegetarian culinary experience with hierarchical menu navigation, office box service, and table QR code management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

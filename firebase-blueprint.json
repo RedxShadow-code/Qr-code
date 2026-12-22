@@ -1,0 +1,1469 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with role verification and identity metadata",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Unique user ID matching auth.uid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "super-admin",
+            "owner",
+            "manager",
+            "staff",
+            "guest"
+          ],
+          "description": "System role"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated tenant identifier"
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Associated restaurant identifier"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of account creation"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "role"
+      ]
+    },
+    "Tenant": {
+      "title": "Tenant",
+      "description": "Restaurant tenant account with brand identity and configuration",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Tenant unique identifier"
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Restaurant identifier matching tenant ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Official restaurant name"
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Culinary tagline or slogan"
+        },
+        "slug": {
+          "type": "string",
+          "description": "Unique URL slug"
+        },
+        "logo": {
+          "type": "string",
+          "description": "URL or preset for restaurant logo"
+        },
+        "coverImage": {
+          "type": "string",
+          "description": "Cover banner image URL"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Official contact phone number"
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Official WhatsApp number"
+        },
+        "address": {
+          "type": "string",
+          "description": "Physical restaurant street address"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of restaurant owner"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "suspended",
+            "provisioning"
+          ],
+          "description": "Tenant lifecycle status"
+        },
+        "theme": {
+          "type": "string",
+          "description": "Primary visual theme key"
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "Brand accent color hex"
+        },
+        "subdomain": {
+          "type": "string",
+          "description": "Branded platform subdomain e.g. slug.foodiebite.app"
+        },
+        "customDomain": {
+          "type": "string",
+          "description": "Optional custom domain mapped to this tenant"
+        },
+        "domainStatus": {
+          "type": "string",
+          "enum": [
+            "subdomain_active",
+            "pending_dns",
+            "verified",
+            "error"
+          ],
+          "description": "Domain verification status"
+        },
+        "domainVerifiedAt": {
+          "type": "string",
+          "description": "ISO timestamp of DNS verification"
+        },
+        "dnsRecords": {
+          "type": "object",
+          "description": "CNAME and TXT verification records for custom domain"
+        },
+        "welcomeConfig": {
+          "type": "object",
+          "description": "Welcome studio settings"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of tenant creation"
+        },
+        "plan": {
+          "type": "string",
+          "enum": [
+            "starter",
+            "pro",
+            "enterprise"
+          ],
+          "description": "Assigned SaaS subscription plan tier"
+        },
+        "billingCycle": {
+          "type": "string",
+          "enum": [
+            "monthly",
+            "annual"
+          ],
+          "description": "Billing cycle"
+        },
+        "planAmount": {
+          "type": "number",
+          "description": "Effective billing total including plan base, capacity add-on, and purchased add-ons"
+        },
+        "trialEndsAt": {
+          "type": "string",
+          "description": "ISO timestamp when 14-day trial period expires"
+        },
+        "capacityProfileId": {
+          "type": "string",
+          "enum": [
+            "bistro-50",
+            "dining-250",
+            "multi-floor-600",
+            "flagship-1000"
+          ],
+          "description": "Provisioned restaurant concurrency capacity tier"
+        },
+        "concurrentUsersLimit": {
+          "type": "number",
+          "description": "Maximum concurrent diners supported for this restaurant tenant"
+        },
+        "allocatedRpmQuota": {
+          "type": "number",
+          "description": "Dynamic Token Bucket requests-per-minute ceiling allocated to this tenant"
+        },
+        "capacityAddonAmount": {
+          "type": "number",
+          "description": "Monthly or annual INR surcharge for extra concurrent capacity blocks"
+        },
+        "featureEntitlements": {
+          "type": "object",
+          "description": "Resolved boolean map of 16 canonical platform features"
+        },
+        "purchasedAddonIds": {
+          "type": "array",
+          "description": "List of purchased add-on IDs assigned by Super Admin"
+        },
+        "addonPriceOverrides": {
+          "type": "object",
+          "description": "Per-tenant negotiated add-on INR amount overrides"
+        },
+        "featureOverrides": {
+          "type": "object",
+          "description": "Explicit Super Admin per-feature true/false overrides"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ownerUid",
+        "status"
+      ]
+    },
+    "DomainMapping": {
+      "title": "DomainMapping",
+      "description": "Hostname to tenant lookup mapping with DNS verification metadata",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Normalized hostname key"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Normalized domain hostname"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Target restaurant tenant ID"
+        },
+        "tenantSlug": {
+          "type": "string",
+          "description": "Target restaurant slug"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "subdomain",
+            "custom"
+          ],
+          "description": "Domain mapping classification"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_dns",
+            "verified",
+            "error"
+          ],
+          "description": "DNS verification status"
+        },
+        "dnsRecords": {
+          "type": "object",
+          "description": "Required CNAME and TXT records"
+        },
+        "verifiedAt": {
+          "type": "string",
+          "description": "Verification timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last modification timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "domain",
+        "tenantId",
+        "status"
+      ]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Diner table booking and reservation record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique reservation ID"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Restaurant tenant ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Guest name"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Guest contact number"
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional guest email"
+        },
+        "guests": {
+          "type": "number",
+          "description": "Party size"
+        },
+        "date": {
+          "type": "string",
+          "description": "Reservation date YYYY-MM-DD"
+        },
+        "time": {
+          "type": "string",
+          "description": "Reservation time"
+        },
+        "seatingArea": {
+          "type": "string",
+          "description": "Floor or seating section"
+        },
+        "assignedTable": {
+          "type": "string",
+          "description": "Assigned floor table code"
+        },
+        "dietaryPreferences": {
+          "type": "string",
+          "description": "Optional dietary notes"
+        },
+        "specialOccasion": {
+          "type": "string",
+          "description": "Occasion note"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "waitlisted",
+            "seated",
+            "completed",
+            "cancelled"
+          ],
+          "description": "Reservation status"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "name",
+        "phone",
+        "guests",
+        "date",
+        "time",
+        "status"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Menu category group",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique category identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Associated restaurant identifier"
+        },
+        "name": {
+          "type": "string",
+          "description": "Category display name"
+        },
+        "description": {
+          "type": "string",
+          "description": "Category description"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Sort order position"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether category is visible to customers"
+        },
+        "image": {
+          "type": "string",
+          "description": "Optional category banner image"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "name",
+        "displayOrder"
+      ]
+    },
+    "Dish": {
+      "title": "Dish",
+      "description": "Individual menu dish or card item",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique dish identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Associated restaurant identifier"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Associated category ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Dish title"
+        },
+        "hindiName": {
+          "type": "string",
+          "description": "Localized dish name"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed ingredient and culinary description"
+        },
+        "price": {
+          "type": "number",
+          "description": "Item price in INR"
+        },
+        "image": {
+          "type": "string",
+          "description": "High-res dish photography URL"
+        },
+        "dietary": {
+          "type": "string",
+          "description": "Dietary classification: Sattvic, Jain, Vegan, Veg"
+        },
+        "isJain": {
+          "type": "boolean",
+          "description": "Strict Jain preparation compliant"
+        },
+        "isGlutenFree": {
+          "type": "boolean",
+          "description": "Gluten-free flag"
+        },
+        "isSignature": {
+          "type": "boolean",
+          "description": "Chef's signature dish badge"
+        },
+        "spiciness": {
+          "type": "number",
+          "description": "Spice meter 0 to 3"
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Availability flag (in-stock vs 86 sold-out)"
+        },
+        "displayOrder": {
+          "type": "number",
+          "description": "Sort position within category"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "categoryId",
+        "name",
+        "price",
+        "inStock"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Kitchen and table dispatch order record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique order identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "restaurantId": {
+          "type": "string",
+          "description": "Associated restaurant identifier"
+        },
+        "tableNumber": {
+          "type": "number",
+          "description": "Seated table number or 0 for takeaway"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer contact name"
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer phone number"
+        },
+        "userId": {
+          "type": "string",
+          "description": "ID of the authenticated user who placed the order"
+        },
+        "userEmail": {
+          "type": "string",
+          "description": "Email of the authenticated user"
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered dish items and quantities"
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total order amount"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "received",
+            "preparing",
+            "dispatched",
+            "completed",
+            "cancelled"
+          ],
+          "description": "Order lifecycle stage"
+        },
+        "source": {
+          "type": "string",
+          "description": "Source of order (QR, Web, KDS)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp of order creation"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "totalAmount",
+        "status"
+      ]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "CMS content item including announcements, articles, culinary highlights, and FAQs",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique content item identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant identifier"
+        },
+        "title": {
+          "type": "string",
+          "description": "Headline or title of content item"
+        },
+        "slug": {
+          "type": "string",
+          "description": "URL slug representation"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "announcement",
+            "article",
+            "highlight",
+            "faq"
+          ],
+          "description": "CMS content type"
+        },
+        "category": {
+          "type": "string",
+          "description": "Content category tag"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Brief introductory summary"
+        },
+        "content": {
+          "type": "string",
+          "description": "Main body text formatted in Markdown or HTML"
+        },
+        "author": {
+          "type": "string",
+          "description": "Author name or role"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional banner or feature image URL"
+        },
+        "isPinned": {
+          "type": "boolean",
+          "description": "Flag to pin to top of diner view"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "published",
+            "draft",
+            "archived"
+          ],
+          "description": "Publication lifecycle state"
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "ISO timestamp of publication"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last modification"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "title",
+        "type",
+        "content",
+        "status"
+      ]
+    },
+    "TestCredential": {
+      "title": "TestCredential",
+      "description": "Super admin managed testing account usable with or without Gmail",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique credential identifier"
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of test persona"
+        },
+        "name": {
+          "type": "string",
+          "description": "Persona full name"
+        },
+        "role": {
+          "type": "string",
+          "description": "System operational role"
+        },
+        "memberId": {
+          "type": "string",
+          "description": "Unique uppercase member identifier"
+        },
+        "email": {
+          "type": "string",
+          "description": "Login email address"
+        },
+        "password": {
+          "type": "string",
+          "description": "Testing password"
+        },
+        "pin": {
+          "type": "string",
+          "description": "Staff PIN"
+        },
+        "targetUrl": {
+          "type": "string",
+          "description": "Default destination portal URL"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Assigned restaurant tenant ID"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "deactivated"
+          ],
+          "description": "Active status toggleable by Super Admin"
+        },
+        "authType": {
+          "type": "string",
+          "enum": [
+            "without_gmail",
+            "with_gmail",
+            "both"
+          ],
+          "description": "Authentication mode"
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "Whether created by Super Admin"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "role",
+        "memberId",
+        "email",
+        "password",
+        "status"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Tamper-evident server-side accountability audit log for administrative mutations",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique audit record identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID or platform"
+        },
+        "tenantName": {
+          "type": "string",
+          "description": "Display name of restaurant tenant"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "actorName": {
+          "type": "string",
+          "description": "Name of operator or system performing the action"
+        },
+        "actorEmail": {
+          "type": "string",
+          "description": "Authenticated operator email"
+        },
+        "actorRole": {
+          "type": "string",
+          "description": "Operator role at execution time"
+        },
+        "actionType": {
+          "type": "string",
+          "description": "Categorized administrative action type"
+        },
+        "actionTitle": {
+          "type": "string",
+          "description": "Concise human-readable title"
+        },
+        "targetEntity": {
+          "type": "string",
+          "description": "Target dish, order, tenant, or setting"
+        },
+        "entityId": {
+          "type": "string",
+          "description": "Identifier of target entity"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Detailed accountability description"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "critical"
+          ],
+          "description": "Audit severity tier"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "Originating client IP address"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "timestamp",
+        "actorName",
+        "actorRole",
+        "actionType",
+        "actionTitle",
+        "targetEntity",
+        "summary",
+        "severity"
+      ]
+    },
+    "SecurityForensic": {
+      "title": "SecurityForensic",
+      "description": "Persisted server security forensic alert for blocked attacks and rate-limit breaches",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique forensic event ID"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "ISO 8601 timestamp"
+        },
+        "category": {
+          "type": "string",
+          "description": "Security incident category"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "medium",
+            "high",
+            "critical"
+          ],
+          "description": "Threat severity level"
+        },
+        "ip": {
+          "type": "string",
+          "description": "Client IP address"
+        },
+        "method": {
+          "type": "string",
+          "description": "HTTP method"
+        },
+        "path": {
+          "type": "string",
+          "description": "Targeted route path"
+        },
+        "actorEmail": {
+          "type": "string",
+          "description": "Authenticated email if available"
+        },
+        "details": {
+          "type": "string",
+          "description": "Forensic diagnostic details"
+        }
+      },
+      "required": [
+        "id",
+        "timestamp",
+        "category",
+        "severity",
+        "ip",
+        "method",
+        "path",
+        "details"
+      ]
+    },
+    "TableOccupancy": {
+      "title": "TableOccupancy",
+      "description": "Real-time dining table occupancy state across restaurant floors",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique document ID derived from floor and table identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "tableNumber": {
+          "type": "string",
+          "description": "Human-readable table number or label e.g. 01, VIP-2"
+        },
+        "floorId": {
+          "type": "string",
+          "description": "Floor section identifier"
+        },
+        "floorName": {
+          "type": "string",
+          "description": "Dining room or floor name"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "empty",
+            "seated",
+            "awaiting_bill",
+            "inactive",
+            "closed"
+          ],
+          "description": "Current dining table occupancy state (inactive/closed prevents new dine-in orders)"
+        },
+        "guestCount": {
+          "type": "number",
+          "description": "Number of guests seated at the table"
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Optional lead guest name"
+        },
+        "activeOrderId": {
+          "type": "string",
+          "description": "Associated active kitchen order ID"
+        },
+        "billAmount": {
+          "type": "number",
+          "description": "Current running or pending bill amount in INR"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional steward or table host notes"
+        },
+        "seatedAt": {
+          "type": "string",
+          "description": "ISO timestamp when party was seated"
+        },
+        "billRequestedAt": {
+          "type": "string",
+          "description": "ISO timestamp when bill settlement was requested"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last status transition"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Manager or staff operator who updated status"
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the table is actively open for dine-in ordering (false prevents new orders)"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "tableNumber",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "PlatformEntitlementsCatalog": {
+      "title": "PlatformEntitlementsCatalog",
+      "description": "Master Super Admin SaaS plans matrix and paid add-ons catalog with custom pricing",
+      "type": "object",
+      "properties": {
+        "plans": {
+          "type": "object",
+          "description": "starter, pro, enterprise plan pricing, table limits, and feature matrix"
+        },
+        "addons": {
+          "type": "array",
+          "description": "Paid add-on modules with Super Admin configured INR amounts and billing types"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last governance update"
+        }
+      },
+      "required": [
+        "plans",
+        "addons",
+        "updatedAt"
+      ]
+    },
+    "StaffShift": {
+      "title": "StaffShift",
+      "description": "Real-time employee shift check-in and expected vs actual duration tracking record",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique shift record identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "memberId": {
+          "type": "string",
+          "description": "Staff member ID (e.g. KTC-402)"
+        },
+        "staffName": {
+          "type": "string",
+          "description": "Employee full display name"
+        },
+        "role": {
+          "type": "string",
+          "description": "Staff panel role"
+        },
+        "department": {
+          "type": "string",
+          "enum": [
+            "kitchen",
+            "floor",
+            "dispatch",
+            "cashier",
+            "management"
+          ],
+          "description": "Operational restaurant department"
+        },
+        "station": {
+          "type": "string",
+          "description": "Assigned kitchen or dining station"
+        },
+        "shiftLabel": {
+          "type": "string",
+          "description": "Scheduled shift window description"
+        },
+        "expectedMinutes": {
+          "type": "number",
+          "description": "Expected scheduled shift duration in minutes"
+        },
+        "actualMinutesLogged": {
+          "type": "number",
+          "description": "Accumulated worked minutes logged so far"
+        },
+        "breakMinutes": {
+          "type": "number",
+          "description": "Break minutes recorded during shift"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "checked_in",
+            "on_break",
+            "checked_out",
+            "scheduled"
+          ],
+          "description": "Current shift check-in status"
+        },
+        "scheduledStartIso": {
+          "type": "string",
+          "description": "ISO timestamp of scheduled shift start"
+        },
+        "scheduledEndIso": {
+          "type": "string",
+          "description": "ISO timestamp of scheduled shift end"
+        },
+        "checkedInAt": {
+          "type": "string",
+          "description": "ISO timestamp of latest active check-in"
+        },
+        "checkedOutAt": {
+          "type": "string",
+          "description": "ISO timestamp of shift completion check-out"
+        },
+        "breakStartedAt": {
+          "type": "string",
+          "description": "ISO timestamp when current break started"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last shift state update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Manager or staff operator who updated shift state"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "memberId",
+        "staffName",
+        "department",
+        "expectedMinutes",
+        "status",
+        "scheduledStartIso",
+        "scheduledEndIso",
+        "updatedAt"
+      ]
+    },
+    "CustomerFeedback": {
+      "title": "CustomerFeedback",
+      "description": "Post-meal customer rating and direct comment submitted to the restaurant owner",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique feedback identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "overallRating": {
+          "type": "number",
+          "description": "Overall dining experience star rating from 1 to 5"
+        },
+        "foodRating": {
+          "type": "number",
+          "description": "Food taste and quality rating from 1 to 5"
+        },
+        "serviceRating": {
+          "type": "number",
+          "description": "Hospitality and service speed rating from 1 to 5"
+        },
+        "ambienceRating": {
+          "type": "number",
+          "description": "Dining cleanliness and atmosphere rating from 1 to 5"
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Specific post-meal written feedback addressed to the restaurant owner"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional diner display name"
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional dining table number or service label"
+        },
+        "visitTags": {
+          "type": "array",
+          "description": "Selected experience highlight tags (max 8)"
+        },
+        "dishHighlights": {
+          "type": "array",
+          "description": "Dishes sampled or praised by the diner (max 12)"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "new",
+            "reviewed",
+            "resolved"
+          ],
+          "description": "Owner review lifecycle status"
+        },
+        "ownerReply": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Optional follow-up response recorded by the restaurant owner"
+        },
+        "ownerReplyAt": {
+          "type": "string",
+          "description": "ISO timestamp when owner responded"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp when customer submitted feedback"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "overallRating",
+        "comment",
+        "createdAt"
+      ]
+    },
+    "InventoryIngredient": {
+      "title": "InventoryIngredient",
+      "description": "Kitchen ingredient inventory item with configurable low-stock and critical alert thresholds",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique ingredient identifier"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Ingredient display name"
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Culinary storage category"
+        },
+        "currentStock": {
+          "type": "number",
+          "description": "Current on-hand stock quantity"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "kg",
+            "liters",
+            "grams",
+            "tins",
+            "packs"
+          ],
+          "description": "Measurement unit"
+        },
+        "minThreshold": {
+          "type": "number",
+          "description": "Defined threshold below which low-stock alert triggers"
+        },
+        "criticalThreshold": {
+          "type": "number",
+          "description": "Urgent critical threshold triggering immediate restock escalation"
+        },
+        "reorderQuantity": {
+          "type": "number",
+          "description": "Recommended restock batch quantity"
+        },
+        "affectedDishes": {
+          "type": "array",
+          "description": "Menu dishes impacted if this ingredient depletes"
+        },
+        "supplierName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Primary kitchen supplier"
+        },
+        "supplierNotes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional quality or ordering notes"
+        },
+        "lastRestocked": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Human-readable or ISO restock timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last inventory update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Manager or staff operator who updated stock"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "name",
+        "category",
+        "currentStock",
+        "unit",
+        "minThreshold",
+        "criticalThreshold",
+        "updatedAt"
+      ]
+    },
+    "MenuScheduleConfig": {
+      "title": "MenuScheduleConfig",
+      "description": "Time-of-day automatic menu visibility rules for breakfast, lunch, and dinner across categories and dishes",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Schedule document ID (e.g. default)"
+        },
+        "tenantId": {
+          "type": "string",
+          "description": "Associated restaurant tenant ID"
+        },
+        "autoScheduleEnabled": {
+          "type": "boolean",
+          "description": "Whether automatic time-of-day visibility enforcement is active"
+        },
+        "timezoneLabel": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Display label for schedule timezone"
+        },
+        "windows": {
+          "type": "object",
+          "description": "Configured Breakfast, Lunch, and Dinner time windows (HH:MM start/end + enabled)"
+        },
+        "categoryRules": {
+          "type": "object",
+          "description": "Per-category automatic daypart and custom window visibility rules"
+        },
+        "dishRules": {
+          "type": "object",
+          "description": "Per-dish automatic daypart and custom window visibility rules"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last schedule update"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Manager or owner operator who updated the schedule"
+        }
+      },
+      "required": [
+        "id",
+        "tenantId",
+        "autoScheduleEnabled",
+        "windows",
+        "categoryRules",
+        "dishRules",
+        "updatedAt"
+      ]
+    },
+    "LoyaltyMember": {
+      "title": "LoyaltyMember",
+      "description": "Tenant-scoped diner loyalty ledger tracking earned/redeemed points and tier status",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "phone": { "type": "string", "maxLength": 32 },
+        "name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "pointsBalance": { "type": "number" },
+        "lifetimeEarned": { "type": "number" },
+        "lifetimeRedeemed": { "type": "number" },
+        "visitCount": { "type": "number" },
+        "totalSpent": { "type": "number" },
+        "tier": { "type": "string", "enum": ["Bronze", "Silver", "Gold", "Royal"] },
+        "lastVisitAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tenantId", "phone", "pointsBalance"]
+    },
+    "PaymentCapture": {
+      "title": "PaymentCapture",
+      "description": "SaaS v2 online gateway capture ledger per tenant order",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "orderId": { "type": "string" },
+        "gateway": { "type": "string", "enum": ["razorpay", "stripe", "upi"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "status": { "type": "string", "enum": ["captured"] },
+        "capturedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["transactionId", "tenantId", "orderId", "gateway", "amount", "status"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Platform partner support ticket submitted by restaurant owners to Super Admin",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "tenantId": { "type": "string" },
+        "tenantName": { "type": "string", "maxLength": 120 },
+        "ownerEmail": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "enum": ["billing", "domain_ssl", "menu_sync", "payments", "technical", "other"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "message": { "type": "string", "maxLength": 2000 },
+        "resolutionNote": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "tenantId", "subject", "status", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/test_credentials/{credId}": {
+      "schema": "TestCredential",
+      "description": "Super admin testing accounts registry with live active/deactivated toggles"
+    },
+    "/domains/{domainId}": {
+      "schema": "DomainMapping",
+      "description": "Custom domains and subdomain bindings mapped to restaurant tenants"
+    },
+    "/reservations/{resId}": {
+      "schema": "Reservation",
+      "description": "Global index of table booking reservations"
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile records with role assignments"
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": "Order",
+      "description": "User order history records with item details and timestamps"
+    },
+    "/admins/{userId}": {
+      "schema": "User",
+      "description": "Super admin registry for platform-level management"
+    },
+    "/tenants/{tenantId}": {
+      "schema": "Tenant",
+      "description": "Restaurant tenant accounts with branding and operational configurations"
+    },
+    "/tenants/{tenantId}/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Menu categories under each tenant"
+    },
+    "/tenants/{tenantId}/dishes/{dishId}": {
+      "schema": "Dish",
+      "description": "Menu dish items under each tenant"
+    },
+    "/tenants/{tenantId}/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Table and takeaway orders under each tenant"
+    },
+    "/tenants/{tenantId}/reservations/{resId}": {
+      "schema": "Reservation",
+      "description": "Tenant-scoped dining table reservations"
+    },
+    "/tenants/{tenantId}/table_occupancy/{tableId}": {
+      "schema": "TableOccupancy",
+      "description": "Real-time table occupancy status records (seated, empty, waiting for bill settlement)"
+    },
+    "/tenants/{tenantId}/content_items/{contentItemId}": {
+      "schema": "ContentItem",
+      "description": "CMS content items, announcements, culinary stories, and FAQs under each tenant"
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Platform-wide append-only administrative accountability audit logs"
+    },
+    "/tenants/{tenantId}/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Tenant-scoped accountability audit trail for menu, pricing, order, and config mutations"
+    },
+    "/security_forensics/{eventId}": {
+      "schema": "SecurityForensic",
+      "description": "Server-side security forensic trail for intrusion attempts and rate-limit violations"
+    },
+    "/platform_settings/{settingId}": {
+      "schema": "PlatformEntitlementsCatalog",
+      "description": "Global platform governance documents including seo_sitemap and entitlements_catalog"
+    },
+    "/tenants/{tenantId}/staff_shifts/{shiftId}": {
+      "schema": "StaffShift",
+      "description": "Real-time employee shift check-in records and expected vs actual duration telemetry"
+    },
+    "/tenants/{tenantId}/customer_feedback/{feedbackId}": {
+      "schema": "CustomerFeedback",
+      "description": "Post-meal diner ratings and direct comments routed to the restaurant owner"
+    },
+    "/tenants/{tenantId}/inventory_ingredients/{ingredientId}": {
+      "schema": "InventoryIngredient",
+      "description": "Kitchen ingredient stock levels, thresholds, and proactive restock records"
+    },
+    "/tenants/{tenantId}/menu_schedules/{scheduleId}": {
+      "schema": "MenuScheduleConfig",
+      "description": "Automated time-of-day visibility configuration for Breakfast, Lunch, and Dinner menus"
+    },
+    "/tenants/{tenantId}/loyalty_members/{memberId}": {
+      "schema": "LoyaltyMember",
+      "description": "Tenant-scoped diner loyalty CRM ledger"
+    },
+    "/tenants/{tenantId}/payment_captures/{captureId}": {
+      "schema": "PaymentCapture",
+      "description": "Tenant-scoped v2 online payment capture records"
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": "SupportTicket",
+      "description": "Global partner support escalation queue managed by Super Admin"
+    }
+  }
+}
